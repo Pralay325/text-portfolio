@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bharat Power Hotel Resort & Retreat - Night Audit & Owner Vault</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <h1>🌙 Bharat Power Hotel Resort & Retreat — Night Audit</h1>
+            <p>Business Date: <strong id="business-date">2026-12-07</strong> | Capacity: <strong>50 Rooms</strong> | UPI ID: <strong>bharatpowerresort@upi</strong></p>
+        </div>
+        <div class="header-right">
+            <button id="open-qr-btn" class="btn-qr">📱 Front Office UPI QR</button>
+            <a href="../index.html" id="back-to-pms-btn" class="btn-secondary">⬅ Back to Main PMS</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- উপরের দিকে মাঝখানে মাস সিলেক্টর ও ৩টি হাইলাইটেড এক্সেল বাটন -->
+        <section class="top-highlight-bar">
+            <div style="display: flex; justify-content: center; align-items: center; gap: 0.7rem; flex-wrap: wrap; margin-bottom: 1rem;">
+                <span class="highlight-title" style="margin-bottom: 0;">📅 SELECT AUDIT MONTH:</span>
+                <select id="audit-month-select" style="padding: 0.45rem 0.85rem; font-size: 0.95rem; font-weight: 700; border: 2px solid #1e3a8a; border-radius: 6px; color: #0f172a; background: #eff6ff; cursor: pointer;"></select>
+                <input type="month" id="custom-month-picker" value="2026-12" style="padding: 0.4rem 0.7rem; font-size: 0.92rem; font-weight: 600; border: 2px solid #0284c7; border-radius: 6px; color: #0f172a; background: #ffffff; cursor: pointer;">
+                <span id="month-record-count" style="font-size: 0.85rem; font-weight: 600; color: #15803d; background: #dcfce7; padding: 0.35rem 0.75rem; border-radius: 20px;">0 Day(s) Recorded</span>
+            </div>
+
+            <div class="highlighted-buttons">
+                <button id="btn-wb-daily" class="btn-hero btn-blue">
+                    <span>📋 1. Daily Night Audit Log</span>
+                    <small>Guest, Dining, HSN, UPI Ref & Tax Sheet</small>
+                </button>
+                <button id="btn-wb-manager" class="btn-hero btn-green">
+                    <span>📗 2. Monthly Manager & BRS</span>
+                    <small>Manager Report • BRS • Monthly KPI (3 Tabs)</small>
+                </button>
+                <button id="btn-wb-ca" class="btn-hero btn-indigo">
+                    <span>📘 3. Monthly CA Audit & GST</span>
+                    <small>Audit Roll • GST • Bank/UPI BRS • FO Ledger</small>
+                </button>
+            </div>
+        </section>
+
+        <!-- ১. অডিট ড্যাশবোর্ড ও মেট্রিক্স (৫০ রুম অনুযায়ী) -->
+        <section class="kpi-grid">
+            <div class="card kpi">
+                <h3>Occupancy / Night Sale</h3>
+                <p id="kpi-occ">0%</p>
+                <small id="kpi-rooms">0 / 50 Rooms Sold</small>
+            </div>
+            <div class="card kpi">
+                <h3>Room Revenue (Net)</h3>
+                <p id="kpi-room-rev">₹0</p>
+                <small id="kpi-tax-summary">Total GST (12%): ₹0 | HSN: 996311</small>
+            </div>
+            <div class="card kpi">
+                <h3>Direct Collection & Ratio</h3>
+                <p id="kpi-collection">₹0</p>
+                <small id="kpi-ratio">Ratio: 0% | Variance: ₹0</small>
+            </div>
+            <div class="card kpi">
+                <h3>ARR / RevPAR</h3>
+                <p id="kpi-arr-revpar">₹0 / ₹0</p>
+                <small id="kpi-commission">Commission: ₹0</small>
+            </div>
+        </section>
+
+        <!-- ২. পেমেন্ট মোড ব্রেকডাউন -->
+        <section class="card">
+            <h2>Payment Mode & Settlement Channel Summary</h2>
+            <div class="payment-grid">
+                <div class="pay-box"><span>💵 Front Desk Cash</span><strong id="pay-cash">₹0</strong></div>
+                <div class="pay-box"><span>💳 POS Card</span><strong id="pay-card">₹0</strong></div>
+                <div class="pay-box"><span>📱 UPI Direct (QR)</span><strong id="pay-upi">₹0</strong></div>
+                <div class="pay-box"><span>🏦 Bank Transfer (NEFT)</span><strong id="pay-bank">₹0</strong></div>
+            </div>
+        </section>
+
+        <!-- ৩. ইন-হাউস গেস্ট লিস্ট -->
+        <section class="card">
+            <div class="section-header">
+                <div>
+                    <h2>Step 1: In-House Guest Room, Dining & Tax Posting</h2>
+                    <small id="sync-status-msg" style="color: #0284c7; font-weight: 600;">Checking Main PMS Check-In Data...</small>
+                </div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <button id="sync-pms-btn" class="btn-secondary">🔄 Sync From Main PMS</button>
+                    <button id="post-room-charges-btn" class="btn-primary">✔ Post Tonight's Room & Tax Charges</button>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Room</th>
+                            <th>Guest Name</th>
+                            <th>HSN</th>
+                            <th>Tariff (₹)</th>
+                            <th>Dining/POS (₹)</th>
+                            <th>GST 12% (₹)</th>
+                            <th>Channel & Ref No</th>
+                            <th>Total Bill (₹)</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="guest-table-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ৪. নাইট অডিট চেকলিস্ট ও ডেট রোল -->
+        <section class="card audit-actions">
+            <h2>Step 2: Night Audit Verification & Lock to Owner's Vault</h2>
+            <div class="checklist">
+                <label><input type="checkbox" id="chk-departures"> All pending check-outs & FO Guest Ledger balances verified</label>
+                <label><input type="checkbox" id="chk-pos"> All Dining / POS outlets & UPI QR / Bank settlement references tallied</label>
+                <label><input type="checkbox" id="chk-posting"> Tonight's Room Tariff & GST (HSN 996311) posted for all in-house guests</label>
+            </div>
+
+            <div class="action-bar" style="margin-top: 1.2rem; border-top: 1px solid #e2e8f0; padding-top: 1rem;">
+                <button id="run-night-audit-btn" class="btn-danger">🔒 Complete Audit, Seal in Owner's Vault & Roll Date</button>
+            </div>
+        </section>
+
+        <!-- ৫. OWNER'S EXECUTIVE AUDIT VAULT (শুধুমাত্র মালিকের অনুমোদনের জন্য) -->
+        <section class="card" style="border-left: 6px solid #7c2d12; background: #fffbeb;">
+            <div class="section-header">
+                <div>
+                    <h2 style="color: #7c2d12;">👑 Owner's Executive Audit Vault (Proprietor Only)</h2>
+                    <small style="color: #78350f;">Sealed daily audit records — Exclusive Owner Sign-Off & Verification</small>
+                </div>
+                <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                    <input type="password" id="owner-pin-input" placeholder="Owner PIN (Default: 2026)" style="padding: 0.45rem 0.7rem; border: 1px solid #94a3b8; border-radius: 5px; width: 185px; font-size: 0.85rem;">
+                    <button id="owner-signoff-btn" class="btn-primary" style="background: #7c2d12;">👑 Owner Approve & Seal</button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr style="background: #fef3c7;">
+                            <th>Vault ID</th>
+                            <th>Audit Date</th>
+                            <th>Rooms Sold (Occ%)</th>
+                            <th>Net Room Rev</th>
+                            <th>Total Collection</th>
+                            <th>UPI Merchant / Ref</th>
+                            <th>Owner Sign-Off Status</th>
+                            <th>Sealed Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vault-table-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Front Office UPI QR Code পপ-আপ মোডাল -->
+    <div id="qr-modal" class="modal hidden">
+        <div class="modal-content" style="border-top: 6px solid #0284c7;">
+            <span id="close-qr-btn" class="close-btn">&times;</span>
+            <h3 style="color:#0f172a; margin-bottom:0.2rem;">🏨 Bharat Power Resort — UPI Pay</h3>
+            <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 0.8rem;">Scan via GPay • PhonePe • Paytm • BHIM</p>
+            <div class="qr-box">
+                <img id="qr-image" src="https://api.qrserver.com/v1/create-qr-code/?size=210x210&data=upi://pay?pa=bharatpowerresort@upi&pn=Bharat%20Power%20Hotel%20Resort&cu=INR" alt="Resort UPI QR Code">
+            </div>
+            <div id="qr-amt-display" style="margin-top:0.6rem; font-weight:bold; color:#16a34a; font-size:1rem;">Amount: Any (Open QR)</div>
+            <div style="margin-top: 0.8rem; background:#f8fafc; padding:0.6rem; border-radius:6px;">
+                <label for="qr-amount" style="font-size: 0.82rem; font-weight: 600; color:#334155;">Enter Guest Bill Amount (₹):</label>
+                <div style="display: flex; gap: 0.5rem; justify-content: center; margin-top: 0.4rem;">
+                    <input type="number" id="qr-amount" placeholder="e.g. 5600" style="padding: 0.4rem; border: 1px solid #cbd5e1; border-radius: 4px; width: 130px;">
+                    <button id="update-qr-btn" class="btn-primary" style="padding: 0.4rem 0.8rem;">Generate QR</button>
+                </div>
+            </div>
+            <p style="font-size: 0.82rem; color: #475569; margin-top: 0.7rem;">Merchant UPI ID: <strong>bharatpowerresort@upi</strong></p>
+        </div>
+    </div>
+
+    <footer>
+        <p>Copyright © 2026 Pralay Chakraborty. All Rights Reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
