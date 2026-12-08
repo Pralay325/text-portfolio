@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bharat Power Cloud PMS — Check-Out & Corporate Settlement Dashboard</title>
+  <style>
+    :root {
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    
+    /* Top Navbar */
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .topbar h1 { margin: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 10px; }
+    .topbar .sub { font-size: 0.78rem; color: #cbd5e1; margin-top: 2px; }
+    .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      border: none; border-radius: 6px; padding: 8px 14px; font-weight: 600; font-size: 0.85rem; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s; text-decoration: none;
+    }
+    .btn-light { background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+    .btn-light:hover { background: rgba(255,255,255,0.25); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    /* Sub Tabs */
+    .tab-bar {
+      background: #fff; padding: 10px 24px; border-bottom: 1px solid var(--border); display: flex; gap: 10px; flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 8px 16px; border-radius: 6px; border: 1px solid var(--border); background: #f8fafc; color: var(--text);
+      font-weight: 600; cursor: pointer; font-size: 0.88rem;
+    }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .container { max-width: 1440px; margin: 20px auto; padding: 0 20px; }
+
+    /* KPI Strip */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi-card {
+      background: var(--card); padding: 16px; border-radius: 10px; border: 1px solid var(--border);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+    }
+    .kpi-card .label { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .kpi-card .val { font-size: 1.5rem; font-weight: 700; margin-top: 6px; color: var(--primary); }
+
+    /* Card & Table */
+    .card {
+      background: var(--card); border-radius: 10px; border: 1px solid var(--border); padding: 18px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04); margin-bottom: 20px;
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .card-header h2 { margin: 0; font-size: 1.1rem; color: var(--primary); }
+    input, select {
+      padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.88rem; width: 100%;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; }
+    tr:hover { background: #f8fafc; }
+
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .badge-corp { background: #dbeafe; color: #1e40af; }
+    .badge-reg { background: #f1f5f9; color: #475569; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-danger { background: #fee2e2; color: #991b1b; }
+    .badge-ok { background: #d1fae5; color: #065f46; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); display: none; justify-content: center; align-items: flex-start;
+      padding: 24px 14px; overflow-y: auto; z-index: 1000;
+    }
+    .modal-box {
+      background: #fff; border-radius: 12px; width: 100%; max-width: 1020px; padding: 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 820px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .box-panel { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+    .box-corp { background: #eff6ff; border: 1px solid #93c5fd; }
+    .summary-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 0.9rem; }
+    .summary-total { border-top: 2px solid #94a3b8; margin-top: 8px; padding-top: 8px; font-weight: 700; font-size: 1.05rem; }
+
+    /* Print Invoice */
+    #printArea { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea { display: block; position: absolute; left: 0; top: 0; width: 100%; padding: 20px; background: #fff; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION BAR -->
+  <div class="topbar">
+    <div>
+      <h1>🚪 Bharat Power Cloud PMS — Check-Out & Corporate Settlement</h1>
+      <div class="sub">Real-Time Sync with Front Desk (v27) • Indian B2B GST (SAC 996311) • Multi-Split & GM Vault Protected</div>
+    </div>
+    <div class="nav-actions">
+      <a href="master.html" class="btn btn-light">⬅️ Back to Front Desk Check-In</a>
+      <button class="btn btn-light" onclick="syncFromStorage()">🔄 Refresh Live Sync</button>
+      <button class="btn btn-warning" onclick="openVaultSettings()">🔐 GM Vault PIN</button>
+    </div>
+  </div>
+
+  <!-- SUB NAVIGATION TABS -->
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tabBtnFolios" onclick="switchTab('folios')">🛎️ Active In-House Folios & Check-Out</button>
+    <button class="tab-btn" id="tabBtnCorpRules" onclick="switchTab('corpRules')">🏢 Corporate Contract & Discount Rules</button>
+    <button class="tab-btn" id="tabBtnLedger" onclick="switchTab('ledger')">📑 Settled Invoices & Corporate BTC Ledger</button>
+  </div>
+
+  <div class="container">
+    <!-- KPI SUMMARY -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="label">Active In-House Rooms</div>
+        <div class="val" id="kpiInHouse">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label">Corporate Occupied Rooms</div>
+        <div class="val" id="kpiCorpRooms" style="color:#1d4ed8;">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label">Total Advance Held</div>
+        <div class="val" id="kpiAdvance" style="color:#059669;">₹0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label">Corporate BTC Receivable</div>
+        <div class="val" id="kpiBtcDue" style="color:#d97706;">₹0</div>
+      </div>
+    </div>
+
+    <!-- TAB 1: ACTIVE IN-HOUSE FOLIOS -->
+    <div id="sectionFolios" class="card">
+      <div class="card-header">
+        <h2>Active In-House Guest Folios (50 Rooms Live Sync)</h2>
+        <div style="display:flex; gap:10px; width:360px; max-width:100%;">
+          <input type="text" id="folioSearch" placeholder="Search Room, Guest, Ref ID, or Company..." onkeyup="renderFoliosTable()" />
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Ref ID & Room</th>
+              <th>Guest & Corporate Profile</th>
+              <th>Stay & Nights</th>
+              <th>Tariff & Added Extras</th>
+              <th>Advance & Est. Due</th>
+              <th>Folio Operations</th>
+            </tr>
+          </thead>
+          <tbody id="foliosTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 2: CORPORATE CONTRACT & DISCOUNT RULES -->
+    <div id="sectionCorpRules" class="card" style="display:none;">
+      <div class="card-header">
+        <h2>🏢 Corporate Contract, Slab Discount & Credit Limit Rules</h2>
+        <span class="badge badge-corp">Synced with pms_company_master</span>
+      </div>
+      <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">
+        Configure each company's contracted Room Discount %, F&B/Laundry Discount % (Bar/Alcohol excluded), Default Billing Type (BTC / Split / Direct), Guest Extra Limit, and Approved Credit Limit.
+      </p>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Company Name & GSTIN (15-Digit)</th>
+              <th>Approved Credit Limit (₹)</th>
+              <th>Room Discount % (Flat / Slab)</th>
+              <th>F&B & Laundry Disc %</th>
+              <th>Guest Extra Limit (₹)</th>
+              <th>Default Billing Mode</th>
+              <th>Save Rule</th>
+            </tr>
+          </thead>
+          <tbody id="corpRulesTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: SETTLED INVOICES & CORPORATE LEDGER -->
+    <div id="sectionLedger" class="card" style="display:none;">
+      <div class="card-header">
+        <h2>📑 Settled Check-Out Invoices & Corporate Credit (BTC) Ledger</h2>
+        <button class="btn btn-outline btn-sm" onclick="renderLedgerTable()">🔄 Reload Ledger</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Invoice & Date</th>
+              <th>Room & Guest</th>
+              <th>Company & GSTIN</th>
+              <th>Settlement Type</th>
+              <th>Net Taxable & GST</th>
+              <th>Grand Total</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD EXTRA CHARGES / ROOM SHIFT MODAL -->
+  <div id="extraModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:520px;">
+      <div class="card-header">
+        <h2 id="extraModalTitle">Add F&B / Laundry / Bar Charge</h2>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('extraModal')">✖</button>
+      </div>
+      <input type="hidden" id="extraBookingIdx" />
+      <div style="margin-bottom:12px;">
+        <label style="font-weight:600; font-size:0.85rem;">Charge Category</label>
+        <select id="extraCategory">
+          <option value="F&B">🍽️ Restaurant / Room Service (F&B — Eligible for Corp Disc)</option>
+          <option value="LAUNDRY">👔 Laundry & Pressing (Eligible for Corp Disc)</option>
+          <option value="BAR">🍷 Bar / Alcohol Lounge (No Corporate Discount)</option>
+          <option value="MISC">🚕 Cab / Misc Guest Extras (No Corporate Discount)</option>
+        </select>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label style="font-weight:600; font-size:0.85rem;">Description / POS Slip No.</label>
+        <input type="text" id="extraDesc" placeholder="e.g., Dinner Thali x2 / Shirt Pressing" />
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="font-weight:600; font-size:0.85rem;">Amount (₹ Before GST)</label>
+        <input type="number" id="extraAmount" placeholder="e.g., 850" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn btn-outline" onclick="closeModal('extraModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveExtraCharge()">➕ Post to Guest Folio</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROOM SHIFT MODAL -->
+  <div id="shiftModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="card-header">
+        <h2>🔄 Shift In-House Guest Room</h2>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('shiftModal')">✖</button>
+      </div>
+      <input type="hidden" id="shiftBookingIdx" />
+      <p id="shiftCurrentInfo" style="font-size:0.88rem; color:var(--muted);"></p>
+      <div style="margin-bottom:14px;">
+        <label style="font-weight:600; font-size:0.85rem;">New Room Number (e.g., 105, 204)</label>
+        <input type="text" id="shiftNewRoom" placeholder="Enter vacant room number" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn btn-outline" onclick="closeModal('shiftModal')">Cancel</button>
+        <button class="btn btn-warning" onclick="confirmRoomShift()">Confirm Room Shift</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SMART CORPORATE CHECK-OUT & SPLIT BILLING MODAL -->
+  <div id="checkoutModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="card-header">
+        <h2>🧾 Corporate & Multi-Split Check-Out Settlement</h2>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('checkoutModal')">✖ Close</button>
+      </div>
+      <input type="hidden" id="coBookingIdx" />
+
+      <!-- Guest & Corporate Header -->
+      <div id="coHeaderBanner" class="box-panel box-corp"></div>
+
+      <div class="grid-2">
+        <!-- LEFT: DISCOUNT, SLAB & BILLING SPLIT CONFIGURATION -->
+        <div>
+          <div class="box-panel">
+            <h3 style="margin:0 0 10px 0; font-size:0.95rem;">1️⃣ Corporate Discount & GM Vault Override</h3>
+            <div class="grid-2" style="margin-bottom:10px;">
+              <div>
+                <label style="font-size:0.8rem; font-weight:600;">Discount Tier / Slab</label>
+                <select id="coSlabSelect" onchange="applySlabPreset()">
+                  <option value="CONTRACT">🏢 Company Contracted Rate</option>
+                  <option value="SLAB1">📊 Slab 1 (1–5 Nights: 10% Room)</option>
+                  <option value="SLAB2">📊 Slab 2 (6–15 Nights: 15% Room)</option>
+                  <option value="SLAB3">📊 Slab 3 (15+ Nights: 20% Room)</option>
+                  <option value="CUSTOM">🔐 Custom / GM Override</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.8rem; font-weight:600;">Room Discount (%)</label>
+                <input type="number" id="coRoomDiscPct" value="0" min="0" max="100" oninput="recalcCheckout()" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label style="font-size:0.8rem; font-weight:600;">F&B / Laundry Disc (%)</label>
+                <input type="number" id="coFbDiscPct" value="0" min="0" max="100" oninput="recalcCheckout()" />
+              </div>
+              <div>
+                <label style="font-size:0.8rem; font-weight:600;">GM Vault PIN (If Disc > Contract)</label>
+                <input type="password" id="coGmPin" placeholder="Required if overriding" />
+              </div>
+            </div>
+          </div>
+
+          <div class="box-panel">
+            <h3 style="margin:0 0 10px 0; font-size:0.95rem;">2️⃣ Billing & Split Settlement Mode</h3>
+            <div style="margin-bottom:10px;">
+              <label style="font-size:0.8rem; font-weight:600;">Select Settlement Architecture</label>
+              <select id="coSettlementMode" onchange="toggleSplitUI()">
+                <option value="BTC">🏢 Bill to Company (100% BTC Corporate Credit)</option>
+                <option value="SPLIT_COMPANY_GUEST">⚖️ Split: Room + GST to Company (BTC), Extras to Guest</option>
+                <option value="DUTCH_50_50">👥 Co-Sharer Dutch Split (50% - 50% Two Separate Invoices)</option>
+                <option value="DUTCH_CUSTOM">📊 Co-Sharer Custom Ratio Split (e.g., 70% / 30%)</option>
+                <option value="DIRECT_B2B">💳 Direct Settlement by Guest (With Company GSTIN B2B Invoice)</option>
+              </select>
+            </div>
+
+            <!-- Co-Sharer Split Fields -->
+            <div id="coSharerBox" style="display:none; background:#fff; border:1px dashed #2563eb; padding:10px; border-radius:6px; margin-bottom:10px;">
+              <div style="font-size:0.82rem; font-weight:700; color:#1e40af; margin-bottom:6px;">Co-Sharer / 2nd Party Invoice Details</div>
+              <div class="grid-2" style="margin-bottom:8px;">
+                <div>
+                  <label style="font-size:0.78rem;">Party 1 Share (%)</label>
+                  <input type="number" id="coSplitPct1" value="50" min="1" max="99" oninput="recalcCheckout()" />
+                </div>
+                <div>
+                  <label style="font-size:0.78rem;">2nd Guest / Co-Sharer Name</label>
+                  <input type="text" id="coGuest2Name" placeholder="2nd Guest Full Name" />
+                </div>
+              </div>
+              <div class="grid-2">
+                <div>
+                  <label style="font-size:0.78rem;">2nd Company Name (Optional)</label>
+                  <input type="text" id="coGuest2Company" placeholder="Company Name if B2B" />
+                </div>
+                <div>
+                  <label style="font-size:0.78rem;">2nd Party GSTIN (15-Digit)</label>
+                  <input type="text" id="coGuest2Gstin" maxlength="15" placeholder="19XXXXX0000X1Z5" style="text-transform:uppercase;" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Direct / Guest Payment Mode -->
+            <div class="grid-2">
+              <div>
+                <label style="font-size:0.8rem; font-weight:600;">Guest / Direct Payment Mode</label>
+                <select id="coGuestPayMode">
+                  <option value="UPI QR / GPay / PhonePe">📱 UPI QR / GPay / PhonePe</option>
+                  <option value="Credit / Debit Card POS">💳 Credit / Debit Card POS</option>
+                  <option value="Cash Settlement">💵 Cash Settlement</option>
+                  <option value="NEFT / Bank Transfer">🏦 NEFT / Bank Transfer</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.8rem; font-weight:600;">Party 2 Payment Mode (If Split)</label>
+                <select id="coParty2PayMode">
+                  <option value="UPI QR / GPay / PhonePe">📱 UPI QR / GPay / PhonePe</option>
+                  <option value="Credit / Debit Card POS">💳 Credit / Debit Card POS</option>
+                  <option value="Cash Settlement">💵 Cash Settlement</option>
+                  <option value="Corporate BTC Credit">🏢 Corporate BTC Credit</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: LIVE TAX, GST (SAC 996311) & SPLIT BREAKDOWN -->
+        <div>
+          <div class="box-panel" style="background:#fff; border:2px solid #cbd5e1;">
+            <h3 style="margin:0 0 10px 0; font-size:0.95rem;">3️⃣ Indian B2B GST & Live Settlement Summary</h3>
+            <div id="coSummaryContent"></div>
+            <div id="coCreditWarning" style="display:none; margin-top:10px; padding:10px; background:#fee2e2; color:#991b1b; border-radius:6px; font-size:0.84rem; font-weight:600;"></div>
+          </div>
+
+          <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+            <button class="btn btn-outline" onclick="printProformaInvoice()">🖨️ Preview B2B GST Invoice</button>
+            <button class="btn btn-success" onclick="finalizeCheckOut()">✅ Complete Check-Out & Post Ledger</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRINTABLE B2B TAX INVOICE AREA -->
+  <div id="printArea"></div>
+
+  <script>
+    // Storage Keys synced directly with master.html
+    const KEY_ACTIVE = 'sk_active_bookings_v27';
+    const KEY_ROOMS = 'sk_50_rooms_state_v6';
+    const KEY_COMPANIES = 'pms_company_master';
+    const KEY_AUDIT = 'sk_audit_history_v27';
+    const KEY_PIN = 'pms_owner_pin';
+    const KEY_VAULT_LOGS = 'bpc_executive_vault_logs';
+
+    let activeBookings = [];
+    let companyMaster = [];
+    let auditHistory = [];
+    let currentCalc = {};
+
+    function switchTab(tab) {
+      document.getElementById('sectionFolios').style.display = tab === 'folios' ? 'block' : 'none';
+      document.getElementById('sectionCorpRules').style.display = tab === 'corpRules' ? 'block' : 'none';
+      document.getElementById('sectionLedger').style.display = tab === 'ledger' ? 'block' : 'none';
+
+      document.getElementById('tabBtnFolios').classList.toggle('active', tab === 'folios');
+      document.getElementById('tabBtnCorpRules').classList.toggle('active', tab === 'corpRules');
+      document.getElementById('tabBtnLedger').classList.toggle('active', tab === 'ledger');
+
+      if (tab === 'corpRules') renderCorpRulesTable();
+      if (tab === 'ledger') renderLedgerTable();
+    }
+
+    function syncFromStorage() {
+      try {
+        activeBookings = JSON.parse(localStorage.getItem(KEY_ACTIVE) || '[]');
+      } catch (e) { activeBookings = []; }
+
+      try {
+        companyMaster = JSON.parse(localStorage.getItem(KEY_COMPANIES) || '[]');
+      } catch (e) { companyMaster = []; }
+
+      try {
+        auditHistory = JSON.parse(localStorage.getItem(KEY_AUDIT) || '[]');
+      } catch (e) { auditHistory = []; }
+
+      updateKPIs();
+      renderFoliosTable();
+      renderCorpRulesTable();
+      renderLedgerTable();
+    }
+
+    function getCompanyRecord(compName, gstin) {
+      if (!compName && !gstin) return null;
+      return companyMaster.find(c =>
+        (gstin && c.gstin && c.gstin.toUpperCase() === gstin.toUpperCase()) ||
+        (compName && c.name && c.name.toLowerCase() === compName.toLowerCase())
+      ) || null;
+    }
+
+    function getCompanyBtcExposure(compName) {
+      if (!compName) return 0;
+      return auditHistory
+        .filter(a => a.companyName && a.companyName.toLowerCase() === compName.toLowerCase() && a.btcPending > 0)
+        .reduce((sum, a) => sum + Number(a.btcPending || 0), 0);
+    }
+
+    function updateKPIs() {
+      document.getElementById('kpiInHouse').textContent = activeBookings.length;
+      const corpCount = activeBookings.filter(b =>
+        (b.bookingType && b.bookingType.toUpperCase().includes('CORP')) || b.companyName || b.corpCompany || b.gstin
+      ).length;
+      document.getElementById('kpiCorpRooms').textContent = corpCount;
+
+      const totalAdv = activeBookings.reduce((sum, b) => sum + Number(b.advance || b.advancePaid || 0), 0);
+      document.getElementById('kpiAdvance').textContent = '₹' + totalAdv.toLocaleString('en-IN');
+
+      const btcDue = auditHistory.reduce((sum, a) => sum + Number(a.btcPending || 0), 0);
+      document.getElementById('kpiBtcDue').textContent = '₹' + btcDue.toLocaleString('en-IN');
+    }
+
+    function renderFoliosTable() {
+      const q = (document.getElementById('folioSearch').value || '').toLowerCase();
+      const tbody = document.getElementById('foliosTbody');
+      tbody.innerHTML = '';
+
+      const filtered = activeBookings.map((b, idx) => ({ b, idx })).filter(({ b }) => {
+        const str = `${b.refId || ''} ${b.room || b.roomNo || ''} ${b.guestName || b.name || ''} ${b.companyName || b.corpCompany || ''} ${b.gstin || ''}`.toLowerCase();
+        return str.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:#64748b;">No active in-house guest folios found. Check in guests from Front Desk (master.html) to see them here automatically.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(({ b, idx }) => {
+        const roomNo = b.room || b.roomNo || 'N/A';
+        const guestName = b.guestName || b.name || 'Guest';
+        const compName = b.companyName || b.corpCompany || '';
+        const gstin = b.gstin || b.corpGstin || '';
+        const isCorp = Boolean(compName || gstin || (b.bookingType && b.bookingType.toUpperCase().includes('CORP')));
+        const nights = Number(b.nights || 1);
+        const rate = Number(b.rate || b.roomRate || b.tariff || 0);
+        const roomBase = rate * nights;
+        const extras = Array.isArray(b.extras) ? b.extras : [];
+        const extrasTotal = extras.reduce((s, e) => s + Number(e.amount || 0), 0);
+        const adv = Number(b.advance || b.advancePaid || 0);
+        const estGross = Math.round((roomBase + extrasTotal) * 1.12);
+        const estDue = Math.max(0, estGross - adv);
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>
+            <strong>${b.refId || 'BPC-' + (1000 + idx)}</strong><br/>
+            <span class="badge badge-ok">Room ${roomNo}</span>
+          </td>
+          <td>
+            <strong>${guestName}</strong><br/>
+            ${isCorp
+              ? `<span class="badge badge-corp">🏢 ${compName || 'Corporate Client'}</span><br/><small style="color:#475569;">GSTIN: ${gstin || 'Pending'}</small>`
+              : `<span class="badge badge-reg">Regular / Leisure Guest</span>`}
+          </td>
+          <td>
+            Check-In: ${b.checkIn || b.checkInDate || 'Today'}<br/>
+            <strong>${nights} Night(s)</strong>
+          </td>
+          <td>
+            Room: ₹${roomBase.toLocaleString('en-IN')} (₹${rate}/nt)<br/>
+            Extras (${extras.length}): <strong>₹${extrasTotal.toLocaleString('en-IN')}</strong>
+          </td>
+          <td>
+            Advance: <span style="color:#059669; font-weight:700;">₹${adv.toLocaleString('en-IN')}</span><br/>
+            Est. Due: <span style="color:#dc2626; font-weight:700;">₹${estDue.toLocaleString('en-IN')}</span>
+          </td>
+          <td>
+            <div style="display:flex; flex-direction:column; gap:5px; max-width:165px;">
+              <button class="btn btn-primary btn-sm" onclick="openCheckoutModal(${idx})">🧾 Corporate Check-Out</button>
+              <button class="btn btn-outline btn-sm" onclick="openExtraModal(${idx})">➕ Add Food / Extra</button>
+              <button class="btn btn-warning btn-sm" onclick="openShiftModal(${idx})">🔄 Shift Room</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderCorpRulesTable() {
+      const tbody = document.getElementById('corpRulesTbody');
+      tbody.innerHTML = '';
+
+      if (companyMaster.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:20px; color:#64748b;">No registered companies in Company Master yet. Add companies in master.html -> Company Master tab.</td></tr>`;
+        return;
+      }
+
+      companyMaster.forEach((c, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>
+            <strong>${c.name}</strong><br/>
+            <small style="color:#1e40af; font-weight:600;">GSTIN: ${c.gstin || 'Not Set'}</small>
+          </td>
+          <td><input type="number" id="cr_limit_${idx}" value="${c.creditLimit || 50000}" /></td>
+          <td><input type="number" id="cr_rdisc_${idx}" value="${c.roomDiscPct || 10}" min="0" max="100" /></td>
+          <td><input type="number" id="cr_fbdisc_${idx}" value="${c.fbDiscPct || 10}" min="0" max="100" /></td>
+          <td><input type="number" id="cr_extlim_${idx}" value="${c.extraLimit || 2000}" /></td>
+          <td>
+            <select id="cr_mode_${idx}">
+              <option value="BTC" ${c.defaultBilling === 'BTC' ? 'selected' : ''}>Bill to Company (BTC)</option>
+              <option value="SPLIT_COMPANY_GUEST" ${c.defaultBilling === 'SPLIT_COMPANY_GUEST' ? 'selected' : ''}>Split (Room Corp / Extras Guest)</option>
+              <option value="DIRECT_B2B" ${c.defaultBilling === 'DIRECT_B2B' ? 'selected' : ''}>Direct Guest B2B</option>
+            </select>
+          </td>
+          <td><button class="btn btn-success btn-sm" onclick="saveCorpRule(${idx})">💾 Save</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function saveCorpRule(idx) {
+      companyMaster[idx].creditLimit = Number(document.getElementById(`cr_limit_${idx}`).value || 0);
+      companyMaster[idx].roomDiscPct = Number(document.getElementById(`cr_rdisc_${idx}`).value || 0);
+      companyMaster[idx].fbDiscPct = Number(document.getElementById(`cr_fbdisc_${idx}`).value || 0);
+      companyMaster[idx].extraLimit = Number(document.getElementById(`cr_extlim_${idx}`).value || 0);
+      companyMaster[idx].defaultBilling = document.getElementById(`cr_mode_${idx}`).value;
+
+      localStorage.setItem(KEY_COMPANIES, JSON.stringify(companyMaster));
+      alert('✅ Corporate contract rules updated for ' + companyMaster[idx].name);
+    }
+
+    function openExtraModal(idx) {
+      document.getElementById('extraBookingIdx').value = idx;
+      document.getElementById('extraDesc').value = '';
+      document.getElementById('extraAmount').value = '';
+      document.getElementById('extraModal').style.display = 'flex';
+    }
+
+    function saveExtraCharge() {
+      const idx = Number(document.getElementById('extraBookingIdx').value);
+      const cat = document.getElementById('extraCategory').value;
+      const desc = document.getElementById('extraDesc').value.trim() || cat;
+      const amt = Number(document.getElementById('extraAmount').value || 0);
+      if (amt <= 0) return alert('Please enter a valid positive amount.');
+
+      if (!Array.isArray(activeBookings[idx].extras)) activeBookings[idx].extras = [];
+      activeBookings[idx].extras.push({
+        category: cat,
+        desc: desc,
+        amount: amt,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+
+      localStorage.setItem(KEY_ACTIVE, JSON.stringify(activeBookings));
+      closeModal('extraModal');
+      syncFromStorage();
+    }
+
+    function openShiftModal(idx) {
+      const b = activeBookings[idx];
+      document.getElementById('shiftBookingIdx').value = idx;
+      document.getElementById('shiftCurrentInfo').textContent = `Guest: ${b.guestName || b.name} | Current Room: ${b.room || b.roomNo}`;
+      document.getElementById('shiftNewRoom').value = '';
+      document.getElementById('shiftModal').style.display = 'flex';
+    }
+
+    function confirmRoomShift() {
+      const idx = Number(document.getElementById('shiftBookingIdx').value);
+      const newRoom = document.getElementById('shiftNewRoom').value.trim();
+      if (!newRoom) return alert('Enter a target room number.');
+
+      activeBookings[idx].room = newRoom;
+      activeBookings[idx].roomNo = newRoom;
+      localStorage.setItem(KEY_ACTIVE, JSON.stringify(activeBookings));
+      closeModal('shiftModal');
+      syncFromStorage();
+      alert('✅ Guest shifted to Room ' + newRoom);
+    }
+
+    function openCheckoutModal(idx) {
+      const b = activeBookings[idx];
+      document.getElementById('coBookingIdx').value = idx;
+      document.getElementById('coGmPin').value = '';
+
+      const compName = b.companyName || b.corpCompany || '';
+      const gstin = b.gstin || b.corpGstin || '';
+      const compRec = getCompanyRecord(compName, gstin);
+      const nights = Number(b.nights || 1);
+
+      // Auto-apply corporate rules or volume slab
+      let defaultRoomDisc = compRec ? Number(compRec.roomDiscPct || 0) : 0;
+      let defaultFbDisc = compRec ? Number(compRec.fbDiscPct || 0) : 0;
+      if (!compRec && compName) {
+        if (nights >= 15) defaultRoomDisc = 20;
+        else if (nights >= 6) defaultRoomDisc = 15;
+        else defaultRoomDisc = 10;
+      }
+
+      document.getElementById('coSlabSelect').value = compRec ? 'CONTRACT' : (compName ? 'SLAB1' : 'CUSTOM');
+      document.getElementById('coRoomDiscPct').value = defaultRoomDisc;
+      document.getElementById('coFbDiscPct').value = defaultFbDisc;
+
+      if (compRec && compRec.defaultBilling) {
+        document.getElementById('coSettlementMode').value = compRec.defaultBilling;
+      } else if (compName || gstin) {
+        document.getElementById('coSettlementMode').value = 'SPLIT_COMPANY_GUEST';
+      } else {
+        document.getElementById('coSettlementMode').value = 'DIRECT_B2B';
+      }
+
+      const creditLimit = compRec ? Number(compRec.creditLimit || 0) : 0;
+      const usedCredit = getCompanyBtcExposure(compName);
+      const availCredit = Math.max(0, creditLimit - usedCredit);
+
+      document.getElementById('coHeaderBanner').innerHTML = `
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+          <div>
+            <strong>Guest:</strong> ${b.guestName || b.name} • <strong>Room:</strong> ${b.room || b.roomNo} (${nights} Night/s)<br/>
+            <strong>Company:</strong> ${compName || 'Individual / Direct'} • <strong>GSTIN:</strong> ${gstin || 'N/A (B2C)'}
+          </div>
+          ${compName ? `<div style="text-align:right;">
+            <strong>Approved Credit Limit:</strong> ₹${creditLimit.toLocaleString('en-IN')}<br/>
+            <strong>Available Credit:</strong> <span style="color:#059669; font-weight:700;">₹${availCredit.toLocaleString('en-IN')}</span>
+          </div>` : ''}
+        </div>
+      `;
+
+      toggleSplitUI();
+      recalcCheckout();
+      document.getElementById('checkoutModal').style.display = 'flex';
+    }
+
+    function applySlabPreset() {
+      const slab = document.getElementById('coSlabSelect').value;
+      if (slab === 'SLAB1') document.getElementById('coRoomDiscPct').value = 10;
+      if (slab === 'SLAB2') document.getElementById('coRoomDiscPct').value = 15;
+      if (slab === 'SLAB3') document.getElementById('coRoomDiscPct').value = 20;
+      recalcCheckout();
+    }
+
+    function toggleSplitUI() {
+      const mode = document.getElementById('coSettlementMode').value;
+      document.getElementById('coSharerBox').style.display = (mode === 'DUTCH_50_50' || mode === 'DUTCH_CUSTOM') ? 'block' : 'none';
+      if (mode === 'DUTCH_50_50') {
+        document.getElementById('coSplitPct1').value = 50;
+        document.getElementById('coSplitPct1').readOnly = true;
+      } else {
+        document.getElementById('coSplitPct1').readOnly = false;
+      }
+      recalcCheckout();
+    }
+
+    function recalcCheckout() {
+      const idx = Number(document.getElementById('coBookingIdx').value);
+      const b = activeBookings[idx];
+      if (!b) return;
+
+      const nights = Number(b.nights || 1);
+      const rate = Number(b.rate || b.roomRate || b.tariff || 0);
+      const grossRoom = rate * nights;
+
+      const extras = Array.isArray(b.extras) ? b.extras : [];
+      let fbLaundryGross = 0;
+      let barMiscGross = 0;
+      extras.forEach(e => {
+        if (e.category === 'F&B' || e.category === 'LAUNDRY') fbLaundryGross += Number(e.amount || 0);
+        else barMiscGross += Number(e.amount || 0);
+      });
+
+      const roomDiscPct = Number(document.getElementById('coRoomDiscPct').value || 0);
+      const fbDiscPct = Number(document.getElementById('coFbDiscPct').value || 0);
+
+      const roomDiscAmt = Math.round((grossRoom * roomDiscPct) / 100);
+      const netRoom = Math.max(0, grossRoom - roomDiscAmt);
+      const netPerNight = nights > 0 ? netRoom / nights : netRoom;
+
+      // Indian GST Slab: <= 7500 -> 12%, > 7500 -> 18%
+      const roomGstRate = netPerNight > 7500 ? 0.18 : 0.12;
+      const roomGstAmt = Math.round(netRoom * roomGstRate);
+      const totalRoomWithGst = netRoom + roomGstAmt;
+
+      const fbDiscAmt = Math.round((fbLaundryGross * fbDiscPct) / 100);
+      const netFb = Math.max(0, fbLaundryGross - fbDiscAmt);
+      const extrasNet = netFb + barMiscGross;
+      const extrasGstAmt = Math.round(extrasNet * 0.05); // 5% Restaurant/Service GST
+      const totalExtrasWithGst = extrasNet + extrasGstAmt;
+
+      const grandTotal = totalRoomWithGst + totalExtrasWithGst;
+      const advancePaid = Number(b.advance || b.advancePaid || 0);
+      const netPayable = Math.max(0, grandTotal - advancePaid);
+
+      const mode = document.getElementById('coSettlementMode').value;
+      const compName = b.companyName || b.corpCompany || '';
+      const compRec = getCompanyRecord(compName, b.gstin || b.corpGstin || '');
+      const extraLimit = compRec ? Number(compRec.extraLimit || 0) : 0;
+
+      let companyBtcShare = 0;
+      let guestShare = 0;
+      let party2Share = 0;
+
+      if (mode === 'BTC') {
+        companyBtcShare = netPayable;
+        guestShare = 0;
+      } else if (mode === 'SPLIT_COMPANY_GUEST') {
+        companyBtcShare = Math.max(0, totalRoomWithGst - advancePaid);
+        guestShare = totalExtrasWithGst;
+      } else if (mode === 'DUTCH_50_50' || mode === 'DUTCH_CUSTOM') {
+        const p1Pct = Number(document.getElementById('coSplitPct1').value || 50);
+        guestShare = Math.round((netPayable * p1Pct) / 100);
+        party2Share = netPayable - guestShare;
+      } else {
+        guestShare = netPayable;
+      }
+
+      currentCalc = {
+        grossRoom, roomDiscPct, roomDiscAmt, netRoom, roomGstRate, roomGstAmt, totalRoomWithGst,
+        fbLaundryGross, barMiscGross, fbDiscPct, fbDiscAmt, extrasNet, extrasGstAmt, totalExtrasWithGst,
+        grandTotal, advancePaid, netPayable, companyBtcShare, guestShare, party2Share, mode
+      };
+
+      // Credit Limit & Guest Extra Limit Warnings
+      const warnBox = document.getElementById('coCreditWarning');
+      let warnings = [];
+      if (compRec && companyBtcShare > 0) {
+        const avail = Number(compRec.creditLimit || 0) - getCompanyBtcExposure(compName);
+        if (companyBtcShare > avail) {
+          warnings.push(`⚠️ Corporate Credit Exceeded! BTC Share ₹${companyBtcShare.toLocaleString('en-IN')} exceeds available credit ₹${avail.toLocaleString('en-IN')}.`);
+        }
+      }
+      if (compRec && extraLimit > 0 && totalExtrasWithGst > extraLimit) {
+        warnings.push(`⚠️ Guest Extras (₹${totalExtrasWithGst}) exceeded company's Guest Extra Limit (₹${extraLimit}).`);
+      }
+      if (warnings.length > 0) {
+        warnBox.style.display = 'block';
+        warnBox.innerHTML = warnings.join('<br/>');
+      } else {
+        warnBox.style.display = 'none';
+      }
+
+      document.getElementById('coSummaryContent').innerHTML = `
+        <div class="summary-row"><span>Gross Room Tariff (${nights} Nights):</span><span>₹${grossRoom.toLocaleString('en-IN')}</span></div>
+        <div class="summary-row" style="color:#059669;"><span>Corporate Room Discount (${roomDiscPct}%):</span><span>- ₹${roomDiscAmt.toLocaleString('en-IN')}</span></div>
+        <div class="summary-row"><span>Net Taxable Room (SAC 996311):</span><span>₹${netRoom.toLocaleString('en-IN')}</span></div>
+        <div class="summary-row"><span>Room GST (${roomGstRate * 100}% — CGST ${(roomGstRate*50)}% + SGST ${(roomGstRate*50)}%):</span><span>+ ₹${roomGstAmt.toLocaleString('en-IN')}</span></div>
+        <hr style="border:none; border-top:1px dashed #cbd5e1; margin:6px 0;"/>
+        <div class="summary-row"><span>F&B/Laundry (₹${fbLaundryGross}) + Bar/Misc (₹${barMiscGross}):</span><span>₹${(fbLaundryGross + barMiscGross).toLocaleString('en-IN')}</span></div>
+        <div class="summary-row" style="color:#059669;"><span>F&B/Laundry Discount (${fbDiscPct}% — Bar Excluded):</span><span>- ₹${fbDiscAmt.toLocaleString('en-IN')}</span></div>
+        <div class="summary-row"><span>Extras GST (5%):</span><span>+ ₹${extrasGstAmt.toLocaleString('en-IN')}</span></div>
+        <div class="summary-row summary-total"><span>Grand Invoice Total:</span><span>₹${grandTotal.toLocaleString('en-IN')}</span></div>
+        <div class="summary-row" style="color:#059669; font-weight:600;"><span>Less: Front-Desk Advance Paid:</span><span>- ₹${advancePaid.toLocaleString('en-IN')}</span></div>
+        <div class="summary-row summary-total" style="color:#1e40af;"><span>Net Balance Due:</span><span>₹${netPayable.toLocaleString('en-IN')}</span></div>
+        <div style="background:#f1f5f9; padding:10px; border-radius:6px; margin-top:10px; font-size:0.86rem;">
+          <div>🏢 <strong>Corporate BTC Receivable:</strong> ₹${companyBtcShare.toLocaleString('en-IN')}</div>
+          <div>👤 <strong>Primary Guest Payable:</strong> ₹${guestShare.toLocaleString('en-IN')}</div>
+          ${party2Share > 0 ? `<div>👥 <strong>Co-Sharer / 2nd Party Payable:</strong> ₹${party2Share.toLocaleString('en-IN')}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function verifyVaultIfNeeded(b) {
+      const compRec = getCompanyRecord(b.companyName || b.corpCompany, b.gstin || b.corpGstin);
+      const contracted = compRec ? Number(compRec.roomDiscPct || 0) : 20;
+      const applied = Number(document.getElementById('coRoomDiscPct').value || 0);
+
+      if (applied > contracted) {
+        const storedPin = localStorage.getItem(KEY_PIN) || '1234';
+        const enteredPin = document.getElementById('coGmPin').value.trim();
+        if (enteredPin !== storedPin) {
+          alert(`🔐 GM Executive Vault Lock: Room discount (${applied}%) exceeds contracted limit (${contracted}%). Enter valid GM Vault PIN (default: 1234).`);
+          return false;
+        }
+        // Log GM override
+        const logs = JSON.parse(localStorage.getItem(KEY_VAULT_LOGS) || '[]');
+        logs.unshift({
+          action: `Discount Override (${applied}% vs ${contracted}%) for ${b.guestName || b.name}`,
+          time: new Date().toLocaleString()
+        });
+        localStorage.setItem(KEY_VAULT_LOGS, JSON.stringify(logs));
+      }
+      return true;
+    }
+
+    function finalizeCheckOut() {
+      const idx = Number(document.getElementById('coBookingIdx').value);
+      const b = activeBookings[idx];
+      if (!b) return;
+      if (!verifyVaultIfNeeded(b)) return;
+
+      const invNo = 'INV-' + Date.now().toString().slice(-6);
+      const compName = b.companyName || b.corpCompany || '';
+      const gstin = b.gstin || b.corpGstin || '';
+
+      const record = {
+        invoiceNo: invNo,
+        date: new Date().toLocaleDateString('en-IN'),
+        timestamp: new Date().toLocaleString('en-IN'),
+        refId: b.refId || '',
+        room: b.room || b.roomNo || '',
+        guestName: b.guestName || b.name || '',
+        companyName: compName,
+        gstin: gstin,
+        sacCode: '996311',
+        stateCode: '19',
+        settlementMode: currentCalc.mode,
+        netTaxable: currentCalc.netRoom + currentCalc.extrasNet,
+        gstTotal: currentCalc.roomGstAmt + currentCalc.extrasGstAmt,
+        grandTotal: currentCalc.grandTotal,
+        advanceAdjusted: currentCalc.advancePaid,
+        btcPending: currentCalc.companyBtcShare,
+        guestPaid: currentCalc.guestShare,
+        party2Paid: currentCalc.party2Share,
+        guest2Name: document.getElementById('coGuest2Name').value.trim(),
+        guest2Gstin: document.getElementById('coGuest2Gstin').value.trim().toUpperCase(),
+        gateway: document.getElementById('coGuestPayMode').value
+      };
+
+      // 1. Append to Statutory Audit Ledger
+      auditHistory.unshift(record);
+      localStorage.setItem(KEY_AUDIT, JSON.stringify(auditHistory));
+
+      // 2. Vacate Room in 50 Rooms State
+      try {
+        const roomsState = JSON.parse(localStorage.getItem(KEY_ROOMS) || '{}');
+        const rKey = String(b.room || b.roomNo);
+        if (roomsState[rKey]) {
+          roomsState[rKey].status = 'VACANT';
+          roomsState[rKey].occupied = false;
+          localStorage.setItem(KEY_ROOMS, JSON.stringify(roomsState));
+        }
+      } catch (e) {}
+
+      // 3. Remove from Active In-House Bookings
+      activeBookings.splice(idx, 1);
+      localStorage.setItem(KEY_ACTIVE, JSON.stringify(activeBookings));
+
+      printProformaInvoice(invNo);
+      closeModal('checkoutModal');
+      syncFromStorage();
+      alert(`✅ Check-Out Complete! Invoice ${invNo} posted to Corporate & Statutory Audit Ledger.`);
+    }
+
+    function printProformaInvoice(invNo = 'PROFORMA-PREVIEW') {
+      const idx = Number(document.getElementById('coBookingIdx').value);
+      const b = activeBookings[idx];
+      if (!b) return;
+
+      const compName = b.companyName || b.corpCompany || 'Individual Guest';
+      const gstin = b.gstin || b.corpGstin || 'N/A';
+      const g2Name = document.getElementById('coGuest2Name').value.trim();
+      const g2Gstin = document.getElementById('coGuest2Gstin').value.trim().toUpperCase();
+
+      document.getElementById('printArea').innerHTML = `
+        <div style="border:2px solid #000; padding:20px; font-family:Arial, sans-serif;">
+          <div style="display:flex; justify-content:space-between; border-bottom:2px solid #000; padding-bottom:10px;">
+            <div>
+              <h2 style="margin:0;">BHARAT POWER CLOUD RESORT & RETREAT</h2>
+              <div>Purulia, West Bengal (State Code: 19) • SAC Code: 996311</div>
+            </div>
+            <div style="text-align:right;">
+              <strong>TAX INVOICE (B2B / B2C)</strong><br/>
+              Invoice No: ${invNo}<br/>
+              Date: ${new Date().toLocaleDateString('en-IN')}
+            </div>
+          </div>
+          <div style="margin:14px 0; display:flex; justify-content:space-between;">
+            <div>
+              <strong>Billed To (Primary):</strong> ${compName}<br/>
+              <strong>Guest Name:</strong> ${b.guestName || b.name} (Room ${b.room || b.roomNo})<br/>
+              <strong>Customer GSTIN:</strong> ${gstin}
+            </div>
+            ${g2Name ? `<div style="text-align:right;">
+              <strong>Co-Sharer / Split Party 2:</strong> ${g2Name}<br/>
+              <strong>Party 2 GSTIN:</strong> ${g2Gstin || 'N/A'}<br/>
+              <strong>Party 2 Share:</strong> ₹${currentCalc.party2Share.toLocaleString('en-IN')}
+            </div>` : ''}
+          </div>
+          <table style="width:100%; border-collapse:collapse; margin-top:10px;" border="1" cellpadding="8">
+            <tr>
+              <th>Description</th>
+              <th>SAC</th>
+              <th>Gross (₹)</th>
+              <th>Corp Disc (₹)</th>
+              <th>Net Taxable (₹)</th>
+              <th>GST (₹)</th>
+              <th>Total (₹)</th>
+            </tr>
+            <tr>
+              <td>Room Accommodation (${b.nights || 1} Nights)</td>
+              <td>996311</td>
+              <td>${currentCalc.grossRoom}</td>
+              <td>-${currentCalc.roomDiscAmt} (${currentCalc.roomDiscPct}%)</td>
+              <td>${currentCalc.netRoom}</td>
+              <td>${currentCalc.roomGstAmt} (${currentCalc.roomGstRate*100}%)</td>
+              <td><strong>${currentCalc.totalRoomWithGst}</strong></td>
+            </tr>
+            <tr>
+              <td>F&B, Laundry & Guest Extras</td>
+              <td>996331</td>
+              <td>${currentCalc.fbLaundryGross + currentCalc.barMiscGross}</td>
+              <td>-${currentCalc.fbDiscAmt}</td>
+              <td>${currentCalc.extrasNet}</td>
+              <td>${currentCalc.extrasGstAmt} (5%)</td>
+              <td><strong>${currentCalc.totalExtrasWithGst}</strong></td>
+            </tr>
+          </table>
+          <div style="margin-top:14px; text-align:right; font-size:1.05rem;">
+            <div>Grand Total: <strong>₹${currentCalc.grandTotal.toLocaleString('en-IN')}</strong></div>
+            <div>Less Advance Paid at Check-In: <strong>- ₹${currentCalc.advancePaid.toLocaleString('en-IN')}</strong></div>
+            <div>Corporate BTC Credit: <strong>₹${currentCalc.companyBtcShare.toLocaleString('en-IN')}</strong> | Guest Direct Paid: <strong>₹${currentCalc.guestShare.toLocaleString('en-IN')}</strong></div>
+          </div>
+        </div>
+      `;
+      window.print();
+    }
+
+    function renderLedgerTable() {
+      const tbody = document.getElementById('ledgerTbody');
+      tbody.innerHTML = '';
+      if (auditHistory.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:20px; color:#64748b;">No settled invoices yet.</td></tr>`;
+        return;
+      }
+      auditHistory.slice(0, 30).forEach(a => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${a.invoiceNo || a.refId || 'INV'}</strong><br/><small>${a.date || a.timestamp || ''}</small></td>
+          <td>Room ${a.room || '-'}<br/><strong>${a.guestName || '-'}</strong></td>
+          <td>${a.companyName || 'Direct'}<br/><small>${a.gstin || ''}</small></td>
+          <td><span class="badge badge-corp">${a.settlementMode || a.gateway || 'Settled'}</span></td>
+          <td>Taxable: ₹${Number(a.netTaxable || 0).toLocaleString('en-IN')}<br/>GST: ₹${Number(a.gstTotal || 0).toLocaleString('en-IN')}</td>
+          <td><strong>₹${Number(a.grandTotal || a.totalAmount || 0).toLocaleString('en-IN')}</strong><br/>
+              ${Number(a.btcPending || 0) > 0 ? `<span class="badge badge-warn">BTC Due: ₹${a.btcPending}</span>` : `<span class="badge badge-ok">Paid</span>`}
+          </td>
+          <td><small>SAC ${a.sacCode || '996311'}</small></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function openVaultSettings() {
+      const current = localStorage.getItem(KEY_PIN) || '1234';
+      const newPin = prompt('🔐 GM Executive Vault Security\nEnter new 4-digit GM PIN (Current PIN is active):', current);
+      if (newPin && newPin.trim().length >= 4) {
+        localStorage.setItem(KEY_PIN, newPin.trim());
+        alert('✅ GM Executive Vault PIN updated successfully!');
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    window.onload = function() {
+      syncFromStorage();
+    };
+  </script>
+</body>
+</html>
