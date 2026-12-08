@@ -320,7 +320,7 @@ document.getElementById('forgot-owner-pin-btn').addEventListener('click', () => 
     const recoveryKey = prompt('🔐 Owner PIN রিসেট করতে আপনার গোপন Master Recovery Key লিখুন:');
     if (recoveryKey === null) return;
 
-    if (recoveryKey.trim() !== 'BHARAT2026') {
+    if (recoveryKey.trim() !== 'DHIMAN2003') {
         alert('❌ ভুল Recovery Key! শুধুমাত্র রিসোর্ট মালিকই পিন রিসেট করতে পারবেন।');
         return;
     }
