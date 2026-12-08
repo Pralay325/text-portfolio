@@ -307,6 +307,7 @@
 
   <nav>
     <button class="nav-btn active" onclick="openTab('frontDeskTab', this)">🛎️ Front Desk Check-In</button>
+    <button class="nav-btn" onclick="openTab('companyMasterTab', this)">🏢 Company Master</button>
     <button class="nav-btn" onclick="openTab('roomInventoryTab', this)">🧹 50 Room Matrix (Status & KPI)</button>
     <button class="nav-btn" onclick="openTab('diningTab', this)">🍲 Dining & Banquet Catering</button>
     <button class="nav-btn" onclick="openTab('barTab', this)">🍸 Bar Lounge (Direct Net)</button>
@@ -317,6 +318,8 @@
   <div class="container">
 
     <!-- 1. FRONT DESK TAB -->
+    <button class="nav-btn active" onclick="openTab('frontDeskTab', this)">🛎️ Front Desk Check-In</button>
+  
     <div id="frontDeskTab" class="tab-content active">
       <div class="grid">
         <div class="card">
@@ -529,9 +532,68 @@
           </div>
         </div>
       </div>
-    </div>
+   <!-- COMPANY MASTER TAB -->
+    <div id="companyMasterTab" class="tab-content">
+      <div class="grid">
+        <div class="card">
+          <h2 style="border-bottom: 2px solid #e9ecef; padding-bottom: 8px; margin-bottom: 12px;">🏢 Create / Register Corporate Company</h2>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Company / Agency Official Name *</label>
+              <input type="text" id="cmName" placeholder="e.g. Bengal Tourism & Travels Pvt Ltd">
+            </div>
+            <div class="form-group">
+              <label>Company GSTIN (15-Digit)</label>
+              <input type="text" id="cmGstin" placeholder="e.g. 19AABCU9603R1ZM" maxlength="15" style="text-transform: uppercase;">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Contact Person Name</label>
+              <input type="text" id="cmContactPerson" placeholder="HR / Admin / Manager name">
+            </div>
+            <div class="form-group">
+              <label>Contact Phone / Email</label>
+              <input type="text" id="cmPhone" placeholder="Mobile or official email">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Office Address / City</label>
+              <input type="text" id="cmAddress" placeholder="e.g. Kolkata / Purulia / Ranchi">
+            </div>
+            <div class="form-group">
+              <label>Approved Credit Limit (₹)</label>
+              <input type="number" id="cmCreditLimit" value="50000" min="0">
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="addCompanyMaster()" style="width: 100%; margin-top: 8px;">➕ Save Company to Master Directory</button>
+        </div>
 
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e9ecef; padding-bottom: 8px; margin-bottom: 10px;">
+            <h2 style="margin: 0; border: none; padding: 0;">📋 Registered Corporate Directory</h2>
+            <input type="text" id="cmSearchInput" placeholder="🔍 Search Company / GSTIN..." oninput="renderCompanyMasterTable()" style="max-width: 210px; padding: 5px 8px; font-size: 12px;">
+          </div>
+          <div class="folio-table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Company Name</th>
+                  <th>GSTIN</th>
+                  <th>Contact & City</th>
+                  <th>Credit Limit</th>
+                  <th style="text-align: center;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="companyMasterList"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
     <!-- 2. 50 ROOM MATRIX WITH KPI -->
+   
     <div id="roomInventoryTab" class="tab-content">
       <div class="card">
         <h2>🧹 50 Units Inventory & Live Housekeeping Metrics</h2>
@@ -1277,15 +1339,132 @@
       }
     }
 
+   // ================= COMPANY MASTER MODULE =================
+    const DEFAULT_COMPANIES = [
+      { id: 'COMP-1', name: 'Tata Consultancy Services (TCS)', gstin: '19AAACT2727Q1ZW', contact: 'Corporate Desk', phone: '033-66368000', address: 'Kolkata', creditLimit: 100000 },
+      { id: 'COMP-2', name: 'Tata Steel Limited', gstin: '19AAACT2803M1Z2', contact: 'Admin Dept', phone: '0657-2424602', address: 'Jamshedpur', creditLimit: 150000 },
+      { id: 'COMP-3', name: 'Reliance Industries Ltd (RIL)', gstin: '19AAACR5055K1Z7', contact: 'Travel Desk', phone: '022-35555000', address: 'Mumbai / Kolkata', creditLimit: 100000 },
+      { id: 'COMP-4', name: 'Infosys Limited', gstin: '19AAACI4798L1Z5', contact: 'HR Travel', phone: '080-28520261', address: 'Bengaluru / Kolkata', creditLimit: 100000 },
+      { id: 'COMP-5', name: 'Wipro Enterprises', gstin: '19AAACW0387R1Z1', contact: 'Admin Desk', phone: '080-28440011', address: 'Kolkata', creditLimit: 75000 },
+      { id: 'COMP-6', name: 'Larsen & Toubro (L&T)', gstin: '19AAACL0140P1Z8', contact: 'Site Office', phone: '033-44141000', address: 'Kolkata', creditLimit: 100000 },
+      { id: 'COMP-7', name: 'ITC Limited', gstin: '19AAACI5950L1Z3', contact: 'Corporate Desk', phone: '033-22889371', address: 'Kolkata', creditLimit: 100000 },
+      { id: 'COMP-8', name: 'Coal India Limited (CIL)', gstin: '19AAACC7470H1Z4', contact: 'Estate / Admin', phone: '033-23245555', address: 'Kolkata / Asansol', creditLimit: 120000 },
+      { id: 'COMP-9', name: 'Hindustan Unilever (HUL)', gstin: '19AAACH1004N1Z6', contact: 'Sales Admin', phone: '033-39846000', address: 'Kolkata', creditLimit: 75000 },
+      { id: 'COMP-10', name: 'State Bank of India (Corporate)', gstin: '19AAACS8577K1Z0', contact: 'Zonal Office', phone: '033-22480000', address: 'Purulia / Kolkata', creditLimit: 100000 }
+    ];
+
+    let companyMasterData = JSON.parse(localStorage.getItem('pms_company_master')) || DEFAULT_COMPANIES;
+
+    function saveCompanyMasterData() {
+      localStorage.setItem('pms_company_master', JSON.stringify(companyMasterData));
+      populateCorporateDropdown();
+      renderCompanyMasterTable();
+    }
+
+    function populateCorporateDropdown() {
+      const sel = document.getElementById('gCorpCompany');
+      if (!sel) return;
+      sel.innerHTML = '';
+      companyMasterData.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.name;
+        opt.textContent = c.gstin ? `${c.name} (${c.gstin})` : c.name;
+        sel.appendChild(opt);
+      });
+      const customOpt = document.createElement('option');
+      customOpt.value = 'CUSTOM';
+      customOpt.textContent = '✍️ Other Enterprise (Custom Name)';
+      sel.appendChild(customOpt);
+      onCorpCompanyChange();
+    }
+
     function onCorpCompanyChange() {
       const sel = document.getElementById('gCorpCompany').value;
       const customRow = document.getElementById('customCorpNameRow');
+      const gstInput = document.getElementById('gCorpGstin');
       if (sel === 'CUSTOM') {
         customRow.style.display = 'block';
+        if (gstInput) gstInput.value = '';
       } else {
         customRow.style.display = 'none';
+        const found = companyMasterData.find(c => c.name === sel);
+        if (gstInput) gstInput.value = found ? (found.gstin || '') : '';
       }
     }
+
+    function addCompanyMaster() {
+      const name = document.getElementById('cmName').value.trim();
+      const gstin = document.getElementById('cmGstin').value.trim().toUpperCase();
+      const contact = document.getElementById('cmContactPerson').value.trim();
+      const phone = document.getElementById('cmPhone').value.trim();
+      const address = document.getElementById('cmAddress').value.trim();
+      const creditLimit = parseFloat(document.getElementById('cmCreditLimit').value || 0);
+
+      if (!name) { alert('Please enter the Company / Agency Name.'); return; }
+      if (companyMasterData.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+        alert('This company already exists in Company Master!');
+        return;
+      }
+
+      companyMasterData.unshift({
+        id: 'COMP-' + Date.now(),
+        name, gstin, contact, phone, address, creditLimit
+      });
+
+      document.getElementById('cmName').value = '';
+      document.getElementById('cmGstin').value = '';
+      document.getElementById('cmContactPerson').value = '';
+      document.getElementById('cmPhone').value = '';
+      document.getElementById('cmAddress').value = '';
+      document.getElementById('cmCreditLimit').value = '50000';
+
+      saveCompanyMasterData();
+      alert(`✅ "${name}" added to Company Master & Check-In Dropdown!`);
+    }
+
+    function deleteCompanyMaster(id) {
+      if (!confirm('Are you sure you want to remove this company from Company Master?')) return;
+      companyMasterData = companyMasterData.filter(c => c.id !== id);
+      saveCompanyMasterData();
+    }
+
+    function renderCompanyMasterTable() {
+      const tbody = document.getElementById('companyMasterList');
+      if (!tbody) return;
+      const q = (document.getElementById('cmSearchInput')?.value || '').toLowerCase();
+      tbody.innerHTML = '';
+
+      const filtered = companyMasterData.filter(c =>
+        c.name.toLowerCase().includes(q) ||
+        (c.gstin && c.gstin.toLowerCase().includes(q)) ||
+        (c.address && c.address.toLowerCase().includes(q))
+      );
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748b; padding:15px;">No matching companies found.</td></tr>';
+        return;
+      }
+
+      filtered.forEach(c => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${c.name}</strong></td>
+          <td><span style="background:#e0f2fe; color:#0369a1; padding:2px 6px; border-radius:4px; font-size:11px; font-weight:600;">${c.gstin || 'Unregistered'}</span></td>
+          <td style="font-size:12px;">${c.contact || '-'} ${c.phone ? '(' + c.phone + ')' : ''}<br><small style="color:#64748b;">${c.address || ''}</small></td>
+          <td>₹${(c.creditLimit || 0).toLocaleString()}</td>
+          <td style="text-align:center;">
+            <button class="btn btn-danger btn-sm" onclick="deleteCompanyMaster('${c.id}')" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer;">🗑️ Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // পেজ লোড হওয়ার সাথে সাথে কোম্পানি ড্রপডাউন ও টেবিল চালু করা
+    setTimeout(() => {
+      populateCorporateDropdown();
+      renderCompanyMasterTable();
+    }, 300);
 
     function openCFormModal() { document.getElementById('cFormModal').classList.add('open'); }
     function closeCFormModal() { document.getElementById('cFormModal').classList.remove('open'); }
