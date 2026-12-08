@@ -1740,9 +1740,9 @@
       let adults = parseInt(document.getElementById('gAdults').value || 1);
       let children = parseInt(document.getElementById('gChildren').value || 0);
       let room = document.getElementById('gRoom').value;
-      
       let billedAsVal = document.getElementById('gBilledAs').value;
       let billedAs = billedAsVal === 'SAME' ? (room + " Tariff") : billedAsVal.split('|')[0];
+      let mealPlan = document.getElementById('gMealPlan') ? document.getElementById('gMealPlan').value : 'EP';
       let gstMode = document.getElementById('gGstType').value;
 
       let dailyRate = parseFloat(document.getElementById('gDailyRate').value || 0);
@@ -1773,7 +1773,7 @@
 
       let checkInTimeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       let initialOrder = [
-        `Room Tariff: ₹${roomBase.toFixed(2)} [${billedAs} | ${nights}N @ ₹${dailyRate}/nt (${gstMode})]`,
+        `Room Tariff: ₹${roomBase.toFixed(2)} [${billedAs} | Plan: ${mealPlan} | ${nights}N @ ₹${dailyRate}/nt (${gstMode})]`,
         `Room Tax: ₹${roomGst.toFixed(2)} (12% GST = 6% CGST + 6% SGST) [${checkInTimeStr}]`
       ];
 
@@ -1781,7 +1781,7 @@
         refId, name, phone, idType, idNumber, checkInDate: inDate, checkInTime: checkInTimeStr, checkOutDate: outDate, nights: nights,
         dailyRate: dailyRate, adults, children, room: room, roomsAllocated: [room], isGroup: false,
         isCorporate: isCorp, corporateCompany: corpCompany, corporateGstin: corpGstin,
-        billedAs: billedAs, gstMode: gstMode,
+        billedAs: billedAs, mealPlan: mealPlan, gstMode: gstMode,
         roomBase: roomBase, roomGst: roomGst,
         diningBase: 0, diningGst: 0, barTotal: 0,
         totalGst: roomGst,
@@ -1795,6 +1795,7 @@
       document.getElementById('gPhone').value = '';
       document.getElementById('gIdNumber').value = '';
       document.getElementById('gPaid').value = '';
+      if (document.getElementById('gMealPlan')) document.getElementById('gMealPlan').value = 'EP';
       if (document.getElementById('gCustomCorpName')) document.getElementById('gCustomCorpName').value = '';
       if (document.getElementById('gCorpGstin')) document.getElementById('gCorpGstin').value = '';
       document.getElementById('gBookingType').value = 'STANDARD';
