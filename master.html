@@ -2956,7 +2956,19 @@
       XLSX.utils.book_append_sheet(wb, ws, "Statutory Revenue Audit");
       XLSX.writeFile(wb, "Bharat_Power_PMS_Statutory_Ledger_" + new Date().toISOString().slice(0,10) + ".xlsx");
     }
+function toggleCorporateFields() {
+      const box = document.getElementById('corporateFieldsBox') || document.getElementById('corpSection');
+      if (box) {
+        box.style.display = (document.getElementById('gBookingType').value === 'CORPORATE') ? 'block' : 'none';
+      }
+    }
 
+    function toggleCustomEnterprise() {
+      const customBox = document.getElementById('customEnterpriseBox') || document.getElementById('otherEnterpriseFields');
+      if (customBox) {
+        customBox.style.display = (document.getElementById('gCorpCompany').value === 'OTHER') ? 'block' : 'none';
+      }
+    }
     window.onload = function() {
       generateRefId();
       initializeDates();
