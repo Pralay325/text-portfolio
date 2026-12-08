@@ -442,7 +442,15 @@
               <option value="Corporate Executive Package|3200">Corporate Executive Stay Package (₹3200/nt)</option>
             </select>
           </div>
-
+<div class="form-group" style="background: #f0fdf4; padding: 10px; border-radius: 6px; border: 1px solid #86efac;">
+            <label style="color: #166534;"><strong>3. Meal Plan Selection:</strong></label>
+            <select id="gMealPlan" onchange="calculateRoomTariff(false)">
+              <option value="EP">EP (European Plan — Room Only, No Meals)</option>
+              <option value="CP">CP (Continental Plan — Room + Breakfast)</option>
+              <option value="MAP">MAP (Modified American Plan — Room + Breakfast + Lunch or Dinner)</option>
+              <option value="AP">AP (American Plan — Room + All Meals: Breakfast, Lunch & Dinner)</option>
+            </select>
+          </div>
           <div class="form-row" style="background: #fff8e7; padding: 10px; border-radius: 6px; border: 1px solid #ffeeba;">
             <div class="form-group" style="margin: 0;">
               <label style="color: #856404;"><strong>Room GST Billing Type:</strong></label>
