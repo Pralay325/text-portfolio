@@ -266,15 +266,18 @@ function renderOwnerVault() {
     });
 }
 
-// Owner Sign-Off বাটন (Owner PIN: 2026)
+// Owner PIN ব্যবস্থাপনা (Default: 2026, পরিবর্তনযোগ্য)
+let currentOwnerPin = localStorage.getItem('pms_owner_pin') || DEFAULT_OWNER_PIN;
+
+// Owner Sign-Off বাটন
 document.getElementById('owner-signoff-btn').addEventListener('click', () => {
     const pin = document.getElementById('owner-pin-input').value.trim();
-    if (pin !== DEFAULT_OWNER_PIN) {
-        alert('ভুল Owner PIN! শুধুমাত্র মালিকের সঠিক পিন (2026) দিয়ে অনুমোদন দিন।');
+    if (pin !== currentOwnerPin) {
+        alert('ভুল Owner PIN! শুধুমাত্র মালিকের সঠিক পিন দিয়ে অনুমোদন দিন।');
         return;
     }
     if (executiveVault.length === 0) {
-        alert('ভল্টে অনুমোদন দেওয়ার মতো কোনো রেকর্ড নেই।');
+        alert('ভল্টে অনুমোদন দেওয়ার মতো কোনো রেকর্ড নেই।');
         return;
     }
 
@@ -282,7 +285,35 @@ document.getElementById('owner-signoff-btn').addEventListener('click', () => {
     localStorage.setItem('pms_executive_vault', JSON.stringify(executiveVault));
     document.getElementById('owner-pin-input').value = '';
     renderOwnerVault();
-    alert('👑 Owner\'s Executive Audit Vault-এর সমস্ত রেকর্ড মালিকের পিন দ্বারা অনুমোদিত ও সিলগালা করা হয়েছে!');
+    alert('👑 Owner\'s Executive Audit Vault-এর সমস্ত রেকর্ড মালিকের পিন দ্বারা অনুমোদিত ও সিলগালা করা হয়েছে!');
+});
+
+// Owner PIN পরিবর্তন বাটন
+document.getElementById('change-owner-pin-btn').addEventListener('click', () => {
+    const oldPin = prompt('বর্তমান Owner PIN লিখুন (প্রথমবার হলে 2026 দিন):');
+    if (oldPin === null) return;
+    if (oldPin.trim() !== currentOwnerPin) {
+        alert('❌ বর্তমান PIN-টি সঠিক নয়! PIN পরিবর্তন বাতিল করা হলো।');
+        return;
+    }
+
+    const newPin = prompt('নতুন গোপন Owner PIN লিখুন (কমপক্ষে ৪ সংখ্যার):');
+    if (newPin === null) return;
+    if (newPin.trim().length < 4) {
+        alert('⚠️ নিরাপত্তার জন্য নতুন PIN কমপক্ষে ৪ অক্ষর বা সংখ্যার হতে হবে।');
+        return;
+    }
+
+    const confirmPin = prompt('নিশ্চিত করতে নতুন PIN-টি আরেকবার লিখুন:');
+    if (confirmPin === null) return;
+    if (newPin.trim() !== confirmPin.trim()) {
+        alert('❌ দুটি নতুন PIN মেলেনি! আবার চেষ্টা করুন।');
+        return;
+    }
+
+    currentOwnerPin = newPin.trim();
+    localStorage.setItem('pms_owner_pin', currentOwnerPin);
+    alert('✅ সফল! আপনার নতুন Owner PIN স্থায়ীভাবে সেভ হয়েছে। এখন থেকে এই নতুন PIN ব্যবহার করবেন।');
 });
 
 // UPI QR Modal
