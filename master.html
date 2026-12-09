@@ -2980,7 +2980,7 @@ populateCorporateDropdown();
       renderAuditLedger();
     };
   </script>
-    <!-- SEPARATE CORPORATE CHECK-OUT DASHBOARD LINK & FRONT-DESK CLEANUP -->
+  <!-- SEPARATE CORPORATE CHECK-OUT DASHBOARD LINK & FRONT-DESK CLEANUP -->
 <script>
   document.addEventListener('DOMContentLoaded', function () {
     // 1. Add Check-Out & Corporate Billing button to Top Nav Bar
@@ -3000,15 +3000,18 @@ populateCorporateDropdown();
       companyBtn.insertAdjacentElement('afterend', coBtn);
     }
 
-    // 2. Hide old Active In-House Guest Folios box from Front Desk Check-In
-    const headings = Array.from(document.querySelectorAll('h2, h3'));
-    const inHouseHeading = headings.find(el => el.textContent && el.textContent.includes('Active In-House Guest Folios'));
-    if (inHouseHeading) {
-      const rightCard = inHouseHeading.closest('.card') || inHouseHeading.parentElement?.parentElement;
-      if (rightCard) {
-        rightCard.style.display = 'none';
-        if (rightCard.parentElement) {
-          rightCard.parentElement.style.gridTemplateColumns = '1fr';
+    // 2. Safely hide ONLY the Active In-House Guest Folios card inside frontDeskTab
+    const frontDesk = document.getElementById('frontDeskTab');
+    if (frontDesk) {
+      const headings = Array.from(frontDesk.querySelectorAll('h2, h3'));
+      const inHouseHeading = headings.find(el => el.textContent && el.textContent.includes('Active In-House Guest Folios'));
+      if (inHouseHeading) {
+        const rightCard = inHouseHeading.closest('.card') || inHouseHeading.parentElement?.parentElement;
+        if (rightCard && rightCard.id !== 'frontDeskTab') {
+          rightCard.style.display = 'none';
+          if (rightCard.parentElement && rightCard.parentElement.id !== 'frontDeskTab') {
+            rightCard.parentElement.style.gridTemplateColumns = '1fr';
+          }
         }
       }
     }
