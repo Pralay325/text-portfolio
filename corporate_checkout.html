@@ -113,7 +113,7 @@
   <div class="topbar">
     <div>
       <h1>🚪 Bharat Power Cloud PMS — Check-Out & Corporate Settlement</h1>
-      <div class="sub">Live Synced with Front Desk (sk_active_bookings_clean) • Indian B2B GST (SAC 996311) • Multi-Split & GM Vault</div>
+      <div class="sub">Live Synced with Front Desk • Indian B2B GST (SAC 996311) • Multi-Split & Dedicated GM Vault</div>
     </div>
     <div class="nav-actions">
       <a href="master.html" class="btn btn-light">⬅️ Back to Front Desk Check-In</a>
@@ -225,6 +225,67 @@
     </div>
   </div>
 
+  <!-- DEDICATED GM EXECUTIVE VAULT MODAL (SEPARATE FROM OWNER PIN + FORGOT PIN) -->
+  <div id="gmVaultModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:500px;">
+      <div class="card-header">
+        <h2>🔐 GM Executive Vault Security</h2>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('gmVaultModal')">✖</button>
+      </div>
+      <p style="font-size:0.84rem; color:var(--muted); margin-top:0;">
+        This GM Vault PIN is completely separate from the Owner Master PIN and controls Corporate Discount & Credit Limit overrides.
+      </p>
+
+      <div id="gmVaultStatusBanner" class="box-panel" style="padding:10px; font-size:0.86rem; font-weight:600;"></div>
+
+      <!-- Set / Change GM PIN Section -->
+      <div id="gmChangeSection" class="box-panel">
+        <div id="gmOldPinRow" style="margin-bottom:10px;">
+          <label style="font-size:0.82rem; font-weight:600;">Current GM PIN</label>
+          <input type="password" id="gmCurrentPinInput" maxlength="6" placeholder="Enter current GM PIN" />
+        </div>
+        <div style="margin-bottom:10px;">
+          <label style="font-size:0.82rem; font-weight:600;">New GM PIN (4–6 Digits)</label>
+          <input type="password" id="gmNewPinInput" maxlength="6" placeholder="Enter new GM PIN" />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="font-size:0.82rem; font-weight:600;">Confirm New GM PIN</label>
+          <input type="password" id="gmConfirmPinInput" maxlength="6" placeholder="Re-enter new GM PIN" />
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <button class="btn btn-outline btn-sm" onclick="toggleForgotGmPin(true)">❓ Forgot GM PIN?</button>
+          <button class="btn btn-success" onclick="saveNewGmPin()">💾 Save GM Vault PIN</button>
+        </div>
+      </div>
+
+      <!-- Forgot GM PIN Recovery via Owner Master PIN -->
+      <div id="gmForgotSection" class="box-panel" style="display:none; background:#fef3c7; border-color:#f59e0b;">
+        <h4 style="margin:0 0 8px 0; color:#92400e;">🔑 Reset GM PIN via Owner Master PIN</h4>
+        <p style="font-size:0.8rem; color:#78350f; margin-top:0;">
+          Enter the Property Owner's Master PIN to authorize a fresh GM Vault PIN reset.
+        </p>
+        <div style="margin-bottom:10px;">
+          <label style="font-size:0.82rem; font-weight:600;">Owner Master PIN</label>
+          <input type="password" id="ownerVerifyPinInput" maxlength="6" placeholder="Enter Owner Vault PIN" />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="font-size:0.82rem; font-weight:600;">Set Fresh GM PIN (4–6 Digits)</label>
+          <input type="password" id="gmResetNewPinInput" maxlength="6" placeholder="Enter new GM PIN" />
+        </div>
+        <div style="display:flex; justify-content:space-between; gap:8px;">
+          <button class="btn btn-outline btn-sm" onclick="toggleForgotGmPin(false)">⬅️ Back</button>
+          <button class="btn btn-danger" onclick="resetGmPinWithOwner()">🔓 Verify Owner & Reset GM PIN</button>
+        </div>
+      </div>
+
+      <!-- Recent GM Override Audit Logs -->
+      <div style="margin-top:10px;">
+        <div style="font-size:0.82rem; font-weight:700; color:#334155; margin-bottom:6px;">📜 Recent GM Override Activity</div>
+        <div id="gmLogsList" style="max-height:110px; overflow-y:auto; font-size:0.78rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:8px;"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- ADD EXTRA CHARGES MODAL -->
   <div id="extraModal" class="modal-backdrop">
     <div class="modal-box" style="max-width:520px;">
@@ -315,7 +376,7 @@
               </div>
               <div>
                 <label style="font-size:0.8rem; font-weight:600;">GM Vault PIN (If Disc > Contract)</label>
-                <input type="password" id="coGmPin" placeholder="Required if overriding" />
+                <input type="password" id="coGmPin" placeholder="Enter GM PIN if overriding" />
               </div>
             </div>
           </div>
@@ -399,12 +460,12 @@
   <div id="printArea"></div>
 
   <script>
-    // Exact Storage Keys matching master.html
     const KEY_ACTIVE = 'sk_active_bookings_clean';
     const KEY_ROOMS = 'sk_50_rooms_state_v6';
     const KEY_COMPANIES = 'pms_company_master';
     const KEY_AUDIT = 'sk_audit_history_clean';
-    const KEY_PIN = 'pms_owner_pin';
+    const KEY_OWNER_PIN = 'pms_owner_pin';
+    const KEY_GM_PIN = 'pms_gm_vault_pin';
     const KEY_VAULT_LOGS = 'bpc_executive_vault_logs';
 
     let activeBookings = [];
@@ -705,7 +766,6 @@
       if (!b) return;
 
       const nights = Number(b.nights || 1);
-      // Use exact roomBase from master.html (handles INCLUSIVE reverse-GST accurately!)
       const grossRoom = Number(b.roomBase || (Number(b.dailyRate || 0) * nights));
 
       const extras = Array.isArray(b.extras) ? b.extras : [];
@@ -723,7 +783,6 @@
       const netRoom = Math.max(0, Number((grossRoom - roomDiscAmt).toFixed(2)));
       const netPerNight = nights > 0 ? netRoom / nights : netRoom;
 
-      // Indian GST Slab: <= 7500 -> 12%, > 7500 -> 18%
       const roomGstRate = netPerNight > 7500 ? 0.18 : 0.12;
       const roomGstAmt = roomDiscPct === 0 && b.roomGst !== undefined
         ? Number(b.roomGst)
@@ -813,16 +872,22 @@
       const applied = Number(document.getElementById('coRoomDiscPct').value || 0);
 
       if (applied > contracted) {
-        const storedPin = localStorage.getItem(KEY_PIN) || '1234';
+        const gmPin = localStorage.getItem(KEY_GM_PIN);
+        const ownerPin = localStorage.getItem(KEY_OWNER_PIN);
         const enteredPin = document.getElementById('coGmPin').value.trim();
-        if (enteredPin !== storedPin) {
-          alert(`🔐 GM Executive Vault Lock: Room discount (${applied}%) exceeds contracted limit (${contracted}%). Enter valid GM Vault PIN (default: 1234).`);
+
+        if (!gmPin && !ownerPin) {
+          alert('🔐 Please set your GM Executive Vault PIN first using the top "🔐 GM Vault PIN" button.');
+          return false;
+        }
+        if (enteredPin !== gmPin && enteredPin !== ownerPin) {
+          alert(`🔐 GM Executive Vault Lock: Room discount (${applied}%) exceeds contracted limit (${contracted}%). Enter valid GM Vault PIN.`);
           return false;
         }
         const logs = JSON.parse(localStorage.getItem(KEY_VAULT_LOGS) || '[]');
         logs.unshift({
-          action: `Discount Override (${applied}% vs ${contracted}%) for ${b.name}`,
-          time: new Date().toLocaleString()
+          action: `GM Discount Override (${applied}% vs ${contracted}%) for ${b.name} [${b.room}]`,
+          time: new Date().toLocaleString('en-IN')
         });
         localStorage.setItem(KEY_VAULT_LOGS, JSON.stringify(logs));
       }
@@ -836,9 +901,6 @@
       if (!verifyVaultIfNeeded(b)) return;
 
       const invNo = 'INV-' + Date.now().toString().slice(-6);
-      const compName = b.corporateCompany || '';
-      const gstin = b.corporateGstin || '';
-
       const record = {
         ...b,
         invoiceNo: invNo,
@@ -862,7 +924,6 @@
       auditHistory.unshift(record);
       localStorage.setItem(KEY_AUDIT, JSON.stringify(auditHistory));
 
-      // Free room in sk_50_rooms_state_v6
       try {
         const roomsState = JSON.parse(localStorage.getItem(KEY_ROOMS) || '[]');
         if (Array.isArray(roomsState)) {
@@ -963,6 +1024,7 @@
         return;
       }
       auditHistory.slice(0, 30).forEach(a => {
+        const gTotal = Number(a.grandTotal || a.total || a.finalTotal || a.paidAmount || 0);
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td><strong>${a.invoiceNo || a.refId || 'INV'}</strong><br/><small>${a.checkOutActualDate || a.timestamp || ''}</small></td>
@@ -970,7 +1032,7 @@
           <td>${a.corporateCompany || a.companyName || 'Direct'}<br/><small>${a.corporateGstin || a.gstin || ''}</small></td>
           <td><span class="badge badge-corp">${a.settlementMode || a.settlementGateway || 'Settled'}</span></td>
           <td>Taxable: ₹${Number(a.netTaxable || a.roomBase || 0).toFixed(2)}<br/>GST: ₹${Number(a.gstTotal || a.totalGst || 0).toFixed(2)}</td>
-          <td><strong>₹${Number(a.grandTotal || a.total || 0).toFixed(2)}</strong><br/>
+          <td><strong>₹${gTotal.toFixed(2)}</strong><br/>
               ${Number(a.btcPending || 0) > 0 ? `<span class="badge badge-warn">BTC Due: ₹${a.btcPending}</span>` : `<span class="badge badge-ok">Settled</span>`}
           </td>
           <td><small>SAC ${a.sacCode || '996311'}</small></td>
@@ -979,13 +1041,94 @@
       });
     }
 
+    // DEDICATED GM VAULT PIN FUNCTIONS (SEPARATE FROM OWNER PIN)
     function openVaultSettings() {
-      const current = localStorage.getItem(KEY_PIN) || '1234';
-      const newPin = prompt('🔐 GM Executive Vault Security\nEnter new 4-digit GM PIN (Current PIN is active):', current);
-      if (newPin && newPin.trim().length >= 4) {
-        localStorage.setItem(KEY_PIN, newPin.trim());
-        alert('✅ GM Executive Vault PIN updated successfully!');
+      const existingGmPin = localStorage.getItem(KEY_GM_PIN);
+      const statusBanner = document.getElementById('gmVaultStatusBanner');
+      const oldPinRow = document.getElementById('gmOldPinRow');
+
+      document.getElementById('gmCurrentPinInput').value = '';
+      document.getElementById('gmNewPinInput').value = '';
+      document.getElementById('gmConfirmPinInput').value = '';
+      document.getElementById('ownerVerifyPinInput').value = '';
+      document.getElementById('gmResetNewPinInput').value = '';
+      toggleForgotGmPin(false);
+
+      if (existingGmPin) {
+        statusBanner.style.background = '#d1fae5';
+        statusBanner.style.color = '#065f46';
+        statusBanner.textContent = '✅ Dedicated GM Vault PIN is ACTIVE & FIXED (Independent of Owner PIN).';
+        oldPinRow.style.display = 'block';
+      } else {
+        statusBanner.style.background = '#fef3c7';
+        statusBanner.style.color = '#92400e';
+        statusBanner.textContent = '⚠️ No GM Vault PIN set yet. Create your dedicated 4–6 digit GM PIN below.';
+        oldPinRow.style.display = 'none';
       }
+
+      renderGmLogs();
+      document.getElementById('gmVaultModal').style.display = 'flex';
+    }
+
+    function toggleForgotGmPin(showForgot) {
+      document.getElementById('gmChangeSection').style.display = showForgot ? 'none' : 'block';
+      document.getElementById('gmForgotSection').style.display = showForgot ? 'block' : 'none';
+    }
+
+    function saveNewGmPin() {
+      const existingGmPin = localStorage.getItem(KEY_GM_PIN);
+      const curPin = document.getElementById('gmCurrentPinInput').value.trim();
+      const newPin = document.getElementById('gmNewPinInput').value.trim();
+      const confPin = document.getElementById('gmConfirmPinInput').value.trim();
+
+      if (existingGmPin && curPin !== existingGmPin) {
+        return alert('❌ Current GM PIN does not match! Use "Forgot GM PIN?" if you need to reset via Owner PIN.');
+      }
+      if (newPin.length < 4) {
+        return alert('⚠️ Please enter a 4 to 6 digit GM PIN.');
+      }
+      if (newPin !== confPin) {
+        return alert('❌ New GM PIN and Confirm PIN do not match.');
+      }
+
+      localStorage.setItem(KEY_GM_PIN, newPin);
+      const logs = JSON.parse(localStorage.getItem(KEY_VAULT_LOGS) || '[]');
+      logs.unshift({ action: 'GM Executive Vault PIN Updated/Fixed', time: new Date().toLocaleString('en-IN') });
+      localStorage.setItem(KEY_VAULT_LOGS, JSON.stringify(logs));
+
+      alert('✅ Dedicated GM Executive Vault PIN is now saved & fixed!');
+      closeModal('gmVaultModal');
+    }
+
+    function resetGmPinWithOwner() {
+      const ownerPin = localStorage.getItem(KEY_OWNER_PIN) || '1234';
+      const enteredOwner = document.getElementById('ownerVerifyPinInput').value.trim();
+      const freshGmPin = document.getElementById('gmResetNewPinInput').value.trim();
+
+      if (enteredOwner !== ownerPin) {
+        return alert('❌ Invalid Owner Master PIN! Cannot reset GM Vault PIN.');
+      }
+      if (freshGmPin.length < 4) {
+        return alert('⚠️ Please enter a new 4 to 6 digit GM PIN.');
+      }
+
+      localStorage.setItem(KEY_GM_PIN, freshGmPin);
+      const logs = JSON.parse(localStorage.getItem(KEY_VAULT_LOGS) || '[]');
+      logs.unshift({ action: 'GM Vault PIN Reset using Owner Master Authorization', time: new Date().toLocaleString('en-IN') });
+      localStorage.setItem(KEY_VAULT_LOGS, JSON.stringify(logs));
+
+      alert('✅ Owner Verified! Fresh GM Vault PIN has been set.');
+      closeModal('gmVaultModal');
+    }
+
+    function renderGmLogs() {
+      const logs = JSON.parse(localStorage.getItem(KEY_VAULT_LOGS) || '[]');
+      const box = document.getElementById('gmLogsList');
+      if (logs.length === 0) {
+        box.innerHTML = '<div style="color:#64748b;">No GM Vault overrides recorded yet.</div>';
+        return;
+      }
+      box.innerHTML = logs.slice(0, 10).map(l => `<div style="padding:3px 0; border-bottom:1px solid #e2e8f0;">• ${l.action} <span style="color:#64748b;">(${l.time})</span></div>`).join('');
     }
 
     function closeModal(id) {
