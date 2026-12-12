@@ -105,6 +105,25 @@
       line-height: 1.3;
     }
 
+    .add-corp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      align-items: end;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+    .add-corp-grid label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-bottom: 4px;
+    }
+
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); display: none; justify-content: center; align-items: flex-start;
       padding: 24px 14px; overflow-y: auto; z-index: 1000;
@@ -204,8 +223,51 @@
     <div id="sectionCorpRules" class="card" style="display:none;">
       <div class="card-header">
         <h2>🏢 Corporate Contract, Slab Discount & Credit Limit Rules</h2>
-        <span class="badge badge-corp">Synced with pms_company_master</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button class="btn btn-primary btn-sm" onclick="loadDefaultCompanies(true)">📥 Load 10 Default Corporate Clients</button>
+          <span class="badge badge-corp">Synced with pms_company_master</span>
+        </div>
       </div>
+
+      <!-- REGISTER NEW CORPORATE CLIENT FORM -->
+      <div class="add-corp-grid">
+        <div>
+          <label>Company / Organization Name *</label>
+          <input type="text" id="newCorpName" placeholder="e.g., Tata Steel Ltd." />
+        </div>
+        <div>
+          <label>15-Digit GSTIN</label>
+          <input type="text" id="newCorpGstin" maxlength="15" placeholder="e.g., 19AAACT2727Q1Z5" style="text-transform:uppercase;" />
+        </div>
+        <div>
+          <label>Approved Credit Limit (₹)</label>
+          <input type="number" id="newCorpLimit" value="100000" />
+        </div>
+        <div>
+          <label>Room Discount (%)</label>
+          <input type="number" id="newCorpRoomDisc" value="12" min="0" max="100" />
+        </div>
+        <div>
+          <label>F&B & Laundry Disc (%)</label>
+          <input type="number" id="newCorpFbDisc" value="10" min="0" max="100" />
+        </div>
+        <div>
+          <label>Guest Extra Limit (₹)</label>
+          <input type="number" id="newCorpExtraLimit" value="3000" />
+        </div>
+        <div>
+          <label>Default Billing Mode</label>
+          <select id="newCorpDefaultMode">
+            <option value="BTC">Bill to Company (BTC)</option>
+            <option value="SPLIT_COMPANY_GUEST">Split (Room Corp / Extras Guest)</option>
+            <option value="DIRECT_B2B">Direct Guest B2B</option>
+          </select>
+        </div>
+        <div>
+          <button class="btn btn-success" style="width:100%; justify-content:center;" onclick="addNewCorporateCompany()">➕ Add Company</button>
+        </div>
+      </div>
+
       <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">
         Configure each company's contracted Room Discount %, F&B/Laundry Discount % (Bar/Alcohol excluded), Default Billing Type (BTC / Split / Direct), Guest Extra Limit, and Approved Credit Limit.
       </p>
@@ -219,7 +281,7 @@
               <th>F&B & Laundry Disc %</th>
               <th>Guest Extra Limit (₹)</th>
               <th>Default Billing Mode</th>
-              <th>Save Rule</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody id="corpRulesTbody"></tbody>
@@ -501,10 +563,93 @@
     const KEY_GM_PIN = 'pms_gm_vault_pin';
     const KEY_VAULT_LOGS = 'bpc_executive_vault_logs';
 
+    const DEFAULT_COMPANIES_LIST = [
+      { name: "Tata Steel Limited", gstin: "19AAACT2727Q1Z5", creditLimit: 250000, roomDiscPct: 15, fbDiscPct: 10, extraLimit: 5000, defaultBilling: "BTC" },
+      { name: "Tata Consultancy Services (TCS)", gstin: "19AAACR4849R1Z1", creditLimit: 200000, roomDiscPct: 12, fbDiscPct: 10, extraLimit: 4000, defaultBilling: "BTC" },
+      { name: "Infosys Limited", gstin: "19AAACI4798L1Z9", creditLimit: 180000, roomDiscPct: 12, fbDiscPct: 10, extraLimit: 3500, defaultBilling: "BTC" },
+      { name: "Reliance Industries Ltd.", gstin: "19AAACR5055K1Z7", creditLimit: 300000, roomDiscPct: 18, fbDiscPct: 12, extraLimit: 6000, defaultBilling: "BTC" },
+      { name: "Larsen & Toubro (L&T)", gstin: "19AAACL0140P1Z3", creditLimit: 220000, roomDiscPct: 15, fbDiscPct: 10, extraLimit: 4500, defaultBilling: "SPLIT_COMPANY_GUEST" },
+      { name: "Wipro Technologies", gstin: "19AAACW0387R1Z2", creditLimit: 150000, roomDiscPct: 10, fbDiscPct: 10, extraLimit: 3000, defaultBilling: "BTC" },
+      { name: "ITC Limited", gstin: "19AAACI5950L1Z8", creditLimit: 250000, roomDiscPct: 15, fbDiscPct: 15, extraLimit: 5000, defaultBilling: "BTC" },
+      { name: "Mahindra & Mahindra Ltd.", gstin: "19AAACM3025E1Z4", creditLimit: 175000, roomDiscPct: 12, fbDiscPct: 10, extraLimit: 3500, defaultBilling: "SPLIT_COMPANY_GUEST" },
+      { name: "JSW Steel Limited", gstin: "19AAACJ4323N1Z6", creditLimit: 200000, roomDiscPct: 14, fbDiscPct: 10, extraLimit: 4000, defaultBilling: "BTC" },
+      { name: "UltraTech Cement Ltd.", gstin: "19AAACU1564F1Z0", creditLimit: 160000, roomDiscPct: 12, fbDiscPct: 10, extraLimit: 3000, defaultBilling: "DIRECT_B2B" }
+    ];
+
     let activeBookings = [];
     let companyMaster = [];
     let auditHistory = [];
     let currentCalc = {};
+
+    function loadDefaultCompanies(showAlert = false) {
+      let existing = [];
+      try { existing = JSON.parse(localStorage.getItem(KEY_COMPANIES) || '[]'); } catch (e) { existing = []; }
+
+      let addedCount = 0;
+      DEFAULT_COMPANIES_LIST.forEach(defComp => {
+        const exists = existing.some(c =>
+          (c.gstin && c.gstin.toUpperCase() === defComp.gstin.toUpperCase()) ||
+          (c.name && c.name.toLowerCase() === defComp.name.toLowerCase())
+        );
+        if (!exists) {
+          existing.push({ ...defComp });
+          addedCount++;
+        }
+      });
+
+      companyMaster = existing;
+      localStorage.setItem(KEY_COMPANIES, JSON.stringify(companyMaster));
+      renderCorpRulesTable();
+      if (showAlert) {
+        alert(addedCount > 0
+          ? `✅ ${addedCount} Default Corporate Clients loaded into Company Master!`
+          : 'ℹ️ All 10 default corporate companies are already present in Company Master.');
+      }
+    }
+
+    function addNewCorporateCompany() {
+      const name = document.getElementById('newCorpName').value.trim();
+      const gstin = document.getElementById('newCorpGstin').value.trim().toUpperCase();
+      const creditLimit = Number(document.getElementById('newCorpLimit').value || 50000);
+      const roomDiscPct = Number(document.getElementById('newCorpRoomDisc').value || 0);
+      const fbDiscPct = Number(document.getElementById('newCorpFbDisc').value || 0);
+      const extraLimit = Number(document.getElementById('newCorpExtraLimit').value || 2000);
+      const defaultBilling = document.getElementById('newCorpDefaultMode').value;
+
+      if (!name) {
+        return alert('⚠️ Please enter the Company / Organization Name.');
+      }
+
+      const duplicate = companyMaster.some(c => c.name.toLowerCase() === name.toLowerCase());
+      if (duplicate) {
+        return alert('⚠️ This company is already registered in Company Master.');
+      }
+
+      companyMaster.unshift({
+        name,
+        gstin: gstin || 'Unregistered',
+        creditLimit,
+        roomDiscPct,
+        fbDiscPct,
+        extraLimit,
+        defaultBilling
+      });
+
+      localStorage.setItem(KEY_COMPANIES, JSON.stringify(companyMaster));
+      document.getElementById('newCorpName').value = '';
+      document.getElementById('newCorpGstin').value = '';
+      renderCorpRulesTable();
+      alert(`✅ ${name} added to Corporate Contract & Discount Rules!`);
+    }
+
+    function deleteCorpRule(idx) {
+      const comp = companyMaster[idx];
+      if (!comp) return;
+      if (!confirm(`Remove ${comp.name} from Company Master?`)) return;
+      companyMaster.splice(idx, 1);
+      localStorage.setItem(KEY_COMPANIES, JSON.stringify(companyMaster));
+      renderCorpRulesTable();
+    }
 
     function resetAllPendingData() {
       if (!confirm('WARNING: This will permanently erase all pending Night Audit records, active guest folios, and old test history so the software starts completely clean at ZERO (0). Continue?')) return;
@@ -537,6 +682,10 @@
       try { activeBookings = JSON.parse(localStorage.getItem(KEY_ACTIVE) || '[]'); } catch (e) { activeBookings = []; }
       try { companyMaster = JSON.parse(localStorage.getItem(KEY_COMPANIES) || '[]'); } catch (e) { companyMaster = []; }
       try { auditHistory = JSON.parse(localStorage.getItem(KEY_AUDIT) || '[]'); } catch (e) { auditHistory = []; }
+
+      if (companyMaster.length === 0) {
+        loadDefaultCompanies(false);
+      }
 
       updateKPIs();
       renderFoliosTable();
@@ -681,7 +830,7 @@
       tbody.innerHTML = '';
 
       if (companyMaster.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:20px; color:#64748b;">No registered companies in Company Master yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:20px; color:#64748b;">No registered companies in Company Master yet. Click "Load 10 Default Corporate Clients" above or add one using the form.</td></tr>`;
         return;
       }
 
@@ -703,7 +852,12 @@
               <option value="DIRECT_B2B" ${c.defaultBilling === 'DIRECT_B2B' ? 'selected' : ''}>Direct Guest B2B</option>
             </select>
           </td>
-          <td><button class="btn btn-success btn-sm" onclick="saveCorpRule(${idx})">💾 Save</button></td>
+          <td>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-success btn-sm" onclick="saveCorpRule(${idx})">💾 Save</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteCorpRule(${idx})" title="Delete">🗑️</button>
+            </div>
+          </td>
         `;
         tbody.appendChild(tr);
       });
@@ -820,7 +974,6 @@
         finalizeBtn.className = 'btn btn-success';
       }
 
-      // Render Timestamped Orders in Checkout Modal
       const orderLines = buildCombinedOrderLines(b);
       const ordersBox = document.getElementById('coTimestampedOrdersList');
       if (orderLines.length > 0) {
