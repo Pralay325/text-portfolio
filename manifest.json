@@ -1,0 +1,17 @@
+{
+  "short_name": "Bharat Power",
+  "name": "Bharat Power Hotel Resort & Retreat",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "master.html",
+  "background_color": "#0B1B33",
+  "theme_color": "#0B1B33",
+  "display": "standalone",
+  "orientation": "portrait"
+}
