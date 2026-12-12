@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bharat Power Cloud PMS — Check-Out & Corporate Settlement Dashboard</title>
+  <title>Bharat Power Cloud PMS — Check-Out & Settlement Dashboard</title>
   <style>
     :root {
       --primary: #0f172a;
@@ -85,12 +85,32 @@
     .badge-danger { background: #fee2e2; color: #991b1b; }
     .badge-ok { background: #d1fae5; color: #065f46; }
 
+    .order-history-box {
+      margin-top: 6px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 6px 8px;
+      max-height: 110px;
+      overflow-y: auto;
+      font-size: 0.76rem;
+    }
+    .order-history-box ul {
+      margin: 4px 0 0 0;
+      padding-left: 16px;
+    }
+    .order-history-box li {
+      margin-bottom: 3px;
+      color: #334155;
+      line-height: 1.3;
+    }
+
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); display: none; justify-content: center; align-items: flex-start;
       padding: 24px 14px; overflow-y: auto; z-index: 1000;
     }
     .modal-box {
-      background: #fff; border-radius: 12px; width: 100%; max-width: 1020px; padding: 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      background: #fff; border-radius: 12px; width: 100%; max-width: 1050px; padding: 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.25);
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
@@ -120,6 +140,7 @@
       <a href="master.html" class="btn btn-light">⬅️ Back to Front Desk Check-In</a>
       <button class="btn btn-light" onclick="syncFromStorage()">🔄 Refresh Live Sync</button>
       <button class="btn btn-warning" onclick="openVaultSettings()">🔐 GM Vault PIN</button>
+      <button class="btn btn-danger" onclick="resetAllPendingData()" title="Clear all old pending Night Audit and Checkout entries">🗑️ Reset & Clear All Pending Data</button>
     </div>
   </div>
 
@@ -169,7 +190,7 @@
               <th>Ref ID & Room</th>
               <th>Guest & Client Profile</th>
               <th>Stay & Plan</th>
-              <th>Room Base, GST & Extras</th>
+              <th style="min-width:260px;">Room Charges & Timestamped Orders</th>
               <th>Advance & Balance Due</th>
               <th>Folio Operations</th>
             </tr>
@@ -352,6 +373,14 @@
 
       <div id="coHeaderBanner" class="box-panel box-corp"></div>
 
+      <!-- TIMESTAMPED ITEMIZED ORDERS & CHARGES LOG IN CHECKOUT MODAL -->
+      <div class="box-panel" style="background:#ffffff; border:1px solid #cbd5e1; padding:10px 14px;">
+        <div style="font-size:0.85rem; font-weight:700; color:#0f172a; margin-bottom:6px;">
+          📋 Itemized Room, Food, Bar & Extra Orders (With Timestamps)
+        </div>
+        <div id="coTimestampedOrdersList" style="max-height:125px; overflow-y:auto; font-size:0.8rem; color:#334155;"></div>
+      </div>
+
       <div class="grid-2">
         <div>
           <div class="box-panel" id="coDiscountPanel">
@@ -465,7 +494,7 @@
 
   <script>
     const KEY_ACTIVE = 'sk_active_bookings_clean';
-    const KEY_ROOMS = 'sk_50_rooms_state_v6';
+    const KEY_ROOMS = 'bpc_rooms_state_v1';
     const KEY_COMPANIES = 'pms_company_master';
     const KEY_AUDIT = 'sk_audit_history_clean';
     const KEY_OWNER_PIN = 'pms_owner_pin';
@@ -476,6 +505,20 @@
     let companyMaster = [];
     let auditHistory = [];
     let currentCalc = {};
+
+    function resetAllPendingData() {
+      if (!confirm('WARNING: This will permanently erase all pending Night Audit records, active guest folios, and old test history so the software starts completely clean at ZERO (0). Continue?')) return;
+      localStorage.removeItem(KEY_ACTIVE);
+      localStorage.removeItem(KEY_AUDIT);
+      localStorage.removeItem(KEY_VAULT_LOGS);
+      localStorage.removeItem(KEY_ROOMS);
+      localStorage.removeItem('sk_ref_counter');
+
+      activeBookings = [];
+      auditHistory = [];
+      syncFromStorage();
+      alert('✅ All pending Night Audit entries and old records have been permanently cleared. System reset to ZERO.');
+    }
 
     function switchTab(tab) {
       document.getElementById('sectionFolios').style.display = tab === 'folios' ? 'block' : 'none';
@@ -532,6 +575,22 @@
       document.getElementById('kpiBtcDue').textContent = '₹' + btcDue.toLocaleString('en-IN');
     }
 
+    function buildCombinedOrderLines(b) {
+      let lines = [];
+      if (Array.isArray(b.orders) && b.orders.length > 0) {
+        lines = [...b.orders];
+      }
+      if (Array.isArray(b.extras) && b.extras.length > 0) {
+        b.extras.forEach(e => {
+          const entry = `${e.category}: ${e.desc} — ₹${Number(e.amount || 0).toFixed(2)} [${e.time || 'Posted'}]`;
+          if (!lines.some(l => l.includes(e.desc) && l.includes(String(e.amount)))) {
+            lines.push(entry);
+          }
+        });
+      }
+      return lines;
+    }
+
     function renderFoliosTable() {
       const q = (document.getElementById('folioSearch').value || '').toLowerCase();
       const filterType = document.getElementById('clientFilter').value;
@@ -568,6 +627,11 @@
         const adv = Number(b.paid || 0);
         const due = Math.max(0, totalBill - adv);
 
+        const orderLines = buildCombinedOrderLines(b);
+        const ordersHtml = orderLines.length > 0
+          ? `<div class="order-history-box"><strong>🕒 Timestamped Orders (${orderLines.length}):</strong><ul>${orderLines.map(l => `<li>${l}</li>`).join('')}</ul></div>`
+          : '';
+
         const checkoutButtonHtml = isCorp
           ? `<button class="btn btn-primary btn-sm" onclick="openCheckoutModal(${idx})">🏢 Corporate Check-Out</button>`
           : `<button class="btn btn-success btn-sm" onclick="openCheckoutModal(${idx})">🏖️ Leisure Guest Check-Out</button>`;
@@ -593,6 +657,7 @@
           <td>
             Base: ₹${roomBase.toFixed(2)} + GST: ₹${roomGst.toFixed(2)}<br/>
             Dining/Bar/Extras: <strong>₹${(diningBase + barTotal + extraSum).toFixed(2)}</strong>
+            ${ordersHtml}
           </td>
           <td>
             Advance: <span style="color:#059669; font-weight:700;">₹${adv.toLocaleString('en-IN')}</span><br/>
@@ -669,16 +734,20 @@
       const amt = Number(document.getElementById('extraAmount').value || 0);
       if (amt <= 0) return alert('Please enter a valid positive amount.');
 
+      const nowStamp = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) + ', ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
       if (!Array.isArray(activeBookings[idx].extras)) activeBookings[idx].extras = [];
       activeBookings[idx].extras.push({
         category: cat,
         desc: desc,
         amount: amt,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        time: nowStamp
       });
 
       if (!Array.isArray(activeBookings[idx].orders)) activeBookings[idx].orders = [];
-      activeBookings[idx].orders.push(`${cat}: ${desc} — ₹${amt}`);
+      activeBookings[idx].orders.push(`${cat}: ${desc} — ₹${amt.toFixed(2)} [${nowStamp}]`);
+
+      activeBookings[idx].total = Number(activeBookings[idx].total || 0) + amt;
 
       localStorage.setItem(KEY_ACTIVE, JSON.stringify(activeBookings));
       closeModal('extraModal');
@@ -700,6 +769,10 @@
       if (!newRoom.toLowerCase().startsWith('room') && !newRoom.toLowerCase().startsWith('cottage')) {
         newRoom = 'Room ' + newRoom;
       }
+
+      const nowStamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      if (!Array.isArray(activeBookings[idx].orders)) activeBookings[idx].orders = [];
+      activeBookings[idx].orders.push(`Room Shift: ${activeBookings[idx].room} → ${newRoom} [${nowStamp}]`);
 
       activeBookings[idx].room = newRoom;
       activeBookings[idx].roomsAllocated = [newRoom];
@@ -745,6 +818,15 @@
         printBtn.textContent = '🖨️ Preview Guest Receipt (B2C)';
         finalizeBtn.textContent = '✅ Complete Leisure Check-Out';
         finalizeBtn.className = 'btn btn-success';
+      }
+
+      // Render Timestamped Orders in Checkout Modal
+      const orderLines = buildCombinedOrderLines(b);
+      const ordersBox = document.getElementById('coTimestampedOrdersList');
+      if (orderLines.length > 0) {
+        ordersBox.innerHTML = `<ul style="margin:0; padding-left:18px;">${orderLines.map(l => `<li style="margin-bottom:3px;">${l}</li>`).join('')}</ul>`;
+      } else {
+        ordersBox.innerHTML = `<span style="color:#64748b;">No additional F&B or extra orders posted.</span>`;
       }
 
       document.getElementById('coSlabSelect').value = compRec ? 'CONTRACT' : 'CUSTOM';
@@ -975,8 +1057,11 @@
       try {
         const roomsState = JSON.parse(localStorage.getItem(KEY_ROOMS) || '[]');
         if (Array.isArray(roomsState)) {
-          const rObj = roomsState.find(r => r.name === b.room || r.room === b.room);
-          if (rObj) rObj.status = 'Clean';
+          const alloc = (b.roomsAllocated && b.roomsAllocated.length) ? b.roomsAllocated : [b.room];
+          alloc.forEach(rmId => {
+            const rObj = roomsState.find(r => r.id === rmId || r.name === rmId || r.room === rmId);
+            if (rObj) rObj.status = 'Dirty';
+          });
           localStorage.setItem(KEY_ROOMS, JSON.stringify(roomsState));
         }
       } catch (e) {}
@@ -1001,6 +1086,14 @@
       const gstin = isCorp ? (b.corporateGstin || 'Unregistered') : 'N/A (B2C Consumer)';
       const g2Name = document.getElementById('coGuest2Name').value.trim();
       const g2Gstin = document.getElementById('coGuest2Gstin').value.trim().toUpperCase();
+
+      const orderLines = buildCombinedOrderLines(b);
+      const orderDetailsHtml = orderLines.length > 0
+        ? `<div style="margin-top:12px; border:1px solid #999; padding:8px; font-size:11px;">
+            <strong>Itemized Food, Bar & Service Log (With Timestamps):</strong>
+            <ul style="margin:4px 0 0 18px; padding:0;">${orderLines.map(l => `<li>${l}</li>`).join('')}</ul>
+           </div>`
+        : '';
 
       document.getElementById('printArea').innerHTML = `
         <div style="border:2px solid #000; padding:20px; font-family:Arial, sans-serif;">
@@ -1056,6 +1149,7 @@
               <td><strong>${currentCalc.totalExtrasWithGst.toFixed(2)}</strong></td>
             </tr>
           </table>
+          ${orderDetailsHtml}
           <div style="margin-top:14px; text-align:right; font-size:1.05rem;">
             <div>Grand Total: <strong>₹${currentCalc.grandTotal.toFixed(2)}</strong></div>
             <div>Less Advance Paid at Check-In: <strong>- ₹${currentCalc.advancePaid.toFixed(2)}</strong></div>
@@ -1092,7 +1186,6 @@
       });
     }
 
-    // DEDICATED GM VAULT PIN FUNCTIONS
     function openVaultSettings() {
       const existingGmPin = localStorage.getItem(KEY_GM_PIN);
       const statusBanner = document.getElementById('gmVaultStatusBanner');
