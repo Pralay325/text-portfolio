@@ -1,8 +1,8 @@
-// ভারত পাওয়ার হোটেল রিসোর্ট অ্যান্ড রিট্রিট — মোট ৫০টি রুম
+// Bharat Power Hotel Resort & Retreat — Total 50 Rooms
 const TOTAL_ROOMS = 50;
 const HOTEL_HSN_CODE = '996311';
 const RESORT_UPI_ID = 'bharatpowerresort@upi';
-const DEFAULT_OWNER_PIN = '2026'; // শুধুমাত্র মালিকের পিন
+const DEFAULT_OWNER_PIN = '2026'; // Owner PIN only
 const TODAY_ISO = '2026-12-12';
 
 let businessDate = localStorage.getItem('pms_business_date') || TODAY_ISO;
@@ -13,10 +13,10 @@ let inHouseGuests = [];
 
 document.getElementById('business-date').textContent = businessDate;
 
-// সমস্ত পুরনো পেন্ডিং নাইট অডিট ও ভল্ট ডেটা পরিষ্কার করে শূন্য (0) করার ফাংশন
+// Clear all old pending Night Audit & Vault data and reset to ZERO (0)
 function resetAllNightAuditData() {
     const ok = confirm(
-        'WARNING: এটি নাইট অডিটের সমস্ত পুরনো পেন্ডিং গেস্ট এন্ট্রি, অডিট হিস্ট্রি এবং Owner Vault-এর পুরনো রেকর্ড স্থায়ীভাবে মুছে ফেলে সিস্টেমকে শূন্য (0)-এ নিয়ে আসবে। আপনি কি নিশ্চিত?'
+        'WARNING: This will permanently clear all pending guest entries, audit history, and old records in the Owner Vault, resetting the system to ZERO (0). Are you sure?'
     );
     if (!ok) return;
 
@@ -44,7 +44,7 @@ function resetAllNightAuditData() {
 
     populateMonthSelector(businessDate.slice(0, 7));
     renderAuditDashboard();
-    alert('✅ নাইট অডিটের সমস্ত পুরনো পেন্ডিং ডেটা সফলভাবে মুছে ফেলা হয়েছে এবং সিস্টেম শূন্য (0)-এ রিসেট হয়েছে!');
+    alert('✅ All pending Night Audit data has been cleared and the system is reset to ZERO (0)!');
 }
 
 const resetBtn = document.getElementById('reset-night-audit-btn');
@@ -52,7 +52,7 @@ if (resetBtn) {
     resetBtn.addEventListener('click', resetAllNightAuditData);
 }
 
-// মাস সিলেক্টর ড্রপডাউন
+// Month Selector Dropdown
 function populateMonthSelector(targetMonth = null) {
     const select = document.getElementById('audit-month-select');
     const picker = document.getElementById('custom-month-picker');
@@ -115,7 +115,7 @@ function normalizePaymentChannel(rawMode) {
     return 'Cash';
 }
 
-// মূল ভারত পাওয়ার রিসোর্ট PMS (sk_active_bookings_clean) থেকে আসল গেস্ট লিস্ট নিয়ে আসা
+// Sync active in-house guests from Main PMS (sk_active_bookings_clean)
 function loadGuestsFromMainPMS(forceSync = false) {
     const syncMsg = document.getElementById('sync-status-msg');
     const possibleKeys = [
@@ -190,8 +190,8 @@ document.getElementById('sync-pms-btn').addEventListener('click', () => {
     loadGuestsFromMainPMS(true);
     renderAuditDashboard();
     alert(inHouseGuests.length > 0
-        ? `মূল Bharat Power PMS থেকে ${inHouseGuests.length} জন ইন-হাউস গেস্টের তথ্য সিঙ্ক করা হয়েছে!`
-        : 'মূল PMS-এ এই মুহূর্তে কোনো সক্রিয় ইন-হাউস গেস্ট নেই (0)।');
+        ? `Successfully synced ${inHouseGuests.length} active in-house guest(s) from Main Bharat Power PMS!`
+        : 'There are currently 0 active in-house guests in Main PMS.');
 });
 
 function formatDateDDMMYYYY(isoDate) {
@@ -251,7 +251,7 @@ function renderAuditDashboard() {
     tbody.innerHTML = '';
 
     if (inHouseGuests.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:1.2rem; color:#64748b;">এই মুহূর্তে নাইট অডিট টেবিলে কোনো পেন্ডিং বা ইন-হাউস গেস্ট নেই (0)।</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:1.2rem; color:#64748b;">No pending or active in-house guests in the Night Audit table at this moment (0).</td></tr>`;
     } else {
         inHouseGuests.forEach((g) => {
             const roomCharge = g.posted ? g.tariff : 0;
@@ -295,13 +295,13 @@ function renderAuditDashboard() {
     renderOwnerVault();
 }
 
-// Owner's Executive Audit Vault টেবিল রেন্ডার করা
+// Render Owner's Executive Audit Vault table
 function renderOwnerVault() {
     const vBody = document.getElementById('vault-table-body');
     vBody.innerHTML = '';
 
     if (executiveVault.length === 0) {
-        vBody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#78350f; padding:1rem;">মালিকের ভল্টে এখনো কোনো অডিট সিল করা হয়নি। Step 2 থেকে রাতের অডিট ক্লোজ করলে এখানে স্থায়ীভাবে জমা হবে।</td></tr>`;
+        vBody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#78350f; padding:1rem;">No audit records have been sealed in the Owner's Vault yet. Close the Night Audit in Step 2 to permanently archive records here.</td></tr>`;
         return;
     }
 
@@ -325,18 +325,18 @@ function renderOwnerVault() {
     });
 }
 
-// Owner PIN ব্যবস্থাপনা (Default: 2026, পরিবর্তনযোগ্য)
+// Owner PIN Management (Default: 2026)
 let currentOwnerPin = localStorage.getItem('pms_owner_pin') || DEFAULT_OWNER_PIN;
 
-// Owner Sign-Off বাটন
+// Owner Sign-Off Button
 document.getElementById('owner-signoff-btn').addEventListener('click', () => {
     const pin = document.getElementById('owner-pin-input').value.trim();
     if (pin !== currentOwnerPin) {
-        alert('ভুল Owner PIN! শুধুমাত্র মালিকের সঠিক পিন দিয়ে অনুমোদন দিন।');
+        alert('Incorrect Owner PIN! Only the Proprietor can authorize and seal vault records.');
         return;
     }
     if (executiveVault.length === 0) {
-        alert('ভল্টে অনুমোদন দেওয়ার মতো কোনো রেকর্ড নেই।');
+        alert('There are no records in the Owner Vault to approve.');
         return;
     }
 
@@ -344,64 +344,64 @@ document.getElementById('owner-signoff-btn').addEventListener('click', () => {
     localStorage.setItem('pms_executive_vault', JSON.stringify(executiveVault));
     document.getElementById('owner-pin-input').value = '';
     renderOwnerVault();
-    alert('👑 Owner\'s Executive Audit Vault-এর সমস্ত রেকর্ড মালিকের পিন দ্বারা অনুমোদিত ও সিলগালা করা হয়েছে!');
+    alert('👑 All records in the Owner\'s Executive Audit Vault have been approved and sealed!');
 });
 
-// Owner PIN পরিবর্তন বাটন
+// Change Owner PIN Button
 document.getElementById('change-owner-pin-btn').addEventListener('click', () => {
-    const oldPin = prompt('বর্তমান Owner PIN লিখুন (প্রথমবার হলে 2026 দিন):');
+    const oldPin = prompt('Enter current Owner PIN (Default is 2026):');
     if (oldPin === null) return;
     if (oldPin.trim() !== currentOwnerPin) {
-        alert('❌ বর্তমান PIN-টি সঠিক নয়! PIN পরিবর্তন বাতিল করা হলো।');
+        alert('❌ Current PIN is incorrect! PIN change cancelled.');
         return;
     }
 
-    const newPin = prompt('নতুন গোপন Owner PIN লিখুন (কমপক্ষে ৪ সংখ্যার):');
+    const newPin = prompt('Enter new secret Owner PIN (minimum 4 characters/digits):');
     if (newPin === null) return;
     if (newPin.trim().length < 4) {
-        alert('⚠️ নিরাপত্তার জন্য নতুন PIN কমপক্ষে ৪ অক্ষর বা সংখ্যার হতে হবে।');
+        alert('⚠️ For security, the new PIN must be at least 4 characters long.');
         return;
     }
 
-    const confirmPin = prompt('নিশ্চিত করতে নতুন PIN-টি আরেকবার লিখুন:');
+    const confirmPin = prompt('Re-enter the new Owner PIN to confirm:');
     if (confirmPin === null) return;
     if (newPin.trim() !== confirmPin.trim()) {
-        alert('❌ দুটি নতুন PIN মেলেনি! আবার চেষ্টা করুন।');
+        alert('❌ New PINs did not match! Please try again.');
         return;
     }
 
     currentOwnerPin = newPin.trim();
     localStorage.setItem('pms_owner_pin', currentOwnerPin);
-    alert('✅ সফল! আপনার নতুন Owner PIN স্থায়ীভাবে সেভ হয়েছে। এখন থেকে এই নতুন PIN ব্যবহার করবেন।');
+    alert('✅ Success! Your new Owner PIN has been saved permanently.');
 });
 
-// Owner Forgot PIN / রিসেট বাটন
+// Forgot Owner PIN / Reset Button
 document.getElementById('forgot-owner-pin-btn').addEventListener('click', () => {
-    const recoveryKey = prompt('🔐 Owner PIN রিসেট করতে আপনার গোপন Master Recovery Key লিখুন:');
+    const recoveryKey = prompt('🔐 Enter your secret Master Recovery Key to reset the Owner PIN:');
     if (recoveryKey === null) return;
 
     if (recoveryKey.trim() !== 'DHIMAN2003') {
-        alert('❌ ভুল Recovery Key! শুধুমাত্র রিসোর্ট মালিকই পিন রিসেট করতে পারবেন।');
+        alert('❌ Invalid Recovery Key! Only the Resort Proprietor can reset the PIN.');
         return;
     }
 
-    const newPin = prompt('✅ পরিচয় যাচাই সফল! এবার আপনার নতুন Owner PIN লিখুন (কমপক্ষে ৪ সংখ্যার):');
+    const newPin = prompt('✅ Identity verified! Enter your new Owner PIN (minimum 4 digits):');
     if (newPin === null) return;
     if (newPin.trim().length < 4) {
-        alert('⚠️ নিরাপত্তার জন্য নতুন PIN কমপক্ষে ৪ অক্ষর বা সংখ্যার হতে হবে।');
+        alert('⚠️ For security, the new PIN must be at least 4 characters long.');
         return;
     }
 
-    const confirmPin = prompt('নিশ্চিত করতে নতুন PIN-টি আরেকবার লিখুন:');
+    const confirmPin = prompt('Re-enter the new Owner PIN to confirm:');
     if (confirmPin === null) return;
     if (newPin.trim() !== confirmPin.trim()) {
-        alert('❌ দুটি নতুন PIN মেলেনি! আবার চেষ্টা করুন।');
+        alert('❌ New PINs did not match! Please try again.');
         return;
     }
 
     currentOwnerPin = newPin.trim();
     localStorage.setItem('pms_owner_pin', currentOwnerPin);
-    alert('🎉 সফল! আপনার Owner PIN রিসেট ও নতুনভাবে সেভ হয়েছে।');
+    alert('🎉 Success! Your Owner PIN has been reset and saved.');
 });
 
 // UPI QR Modal
@@ -418,10 +418,10 @@ document.getElementById('update-qr-btn').addEventListener('click', () => {
     amtDisplay.textContent = amt && Number(amt) > 0 ? `Payable Amount: ₹${Number(amt).toFixed(2)}` : `Amount: Any (Open QR)`;
 });
 
-// Step 1: রুম ও ট্যাক্স পোস্টিং
+// Step 1: Post Room & Tax Charges
 document.getElementById('post-room-charges-btn').addEventListener('click', () => {
     if (inHouseGuests.length === 0) {
-        alert('পোস্ট করার মতো কোনো ইন-হাউস গেস্ট নেই। আগে Main PMS থেকে চেক-ইন করে Sync করুন।');
+        alert('No in-house guests available to post. Check in guests from Main PMS and click Sync first.');
         return;
     }
     const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -429,7 +429,7 @@ document.getElementById('post-room-charges-btn').addEventListener('click', () =>
     isPosted = true;
     document.getElementById('chk-posting').checked = true;
     renderAuditDashboard();
-    alert('সফলভাবে রাতের Room Tariff, Dining ও GST (HSN 996311) চার্জ পোস্ট করা হয়েছে!');
+    alert('Tonight\'s Room Tariff, Dining, and GST (HSN 996311) charges have been posted successfully!');
 });
 
 function getRowsForSelectedMonth(selectedMonth) {
@@ -510,10 +510,10 @@ function createStyledSheet(titleText, headers, dataRows, bannerHex = '1E3A8A', h
     return ws;
 }
 
-// বাটন ১: Daily Night Audit Log (.xlsx)
+// Button 1: Daily Night Audit Log (.xlsx)
 document.getElementById('btn-wb-daily').addEventListener('click', () => {
-    if (typeof XLSX === 'undefined') return alert('ইন্টারনেট সংযোগ চালু করে পেজটি রিফ্রেশ করুন।');
-    if (inHouseGuests.length === 0) return alert('ডাউনলোড করার মতো কোনো দৈনিক অডিট ডেটা নেই।');
+    if (typeof XLSX === 'undefined') return alert('Please check your internet connection and refresh the page to load the Excel library.');
+    if (inHouseGuests.length === 0) return alert('No daily audit data available to download.');
     const wb = XLSX.utils.book_new();
 
     const headers = ['SL NO', 'TIMESTAMP', 'ROOM NO', 'GUEST NAME', 'APPLICABLE HSN', 'ROOM TARIFF (₹)', 'DINING/POS (₹)', 'CGST 6% (₹)', 'SGST 6% (₹)', 'TOTAL GST (₹)', 'PAYMENT MODE', 'UPI / BANK REF CODE', 'TOTAL BILL (₹)', 'STATUS'];
@@ -535,12 +535,12 @@ document.getElementById('btn-wb-daily').addEventListener('click', () => {
     XLSX.writeFile(wb, `1_Daily_Night_Audit_Log_${businessDate}.xlsx`);
 });
 
-// বাটন ২: Monthly Manager & BRS Workbook (.xlsx)
+// Button 2: Monthly Manager & BRS Workbook (.xlsx)
 document.getElementById('btn-wb-manager').addEventListener('click', () => {
-    if (typeof XLSX === 'undefined') return alert('ইন্টারনেট সংযোগ চালু করে পেজটি রিফ্রেশ করুন।');
+    if (typeof XLSX === 'undefined') return alert('Please check your internet connection and refresh the page to load the Excel library.');
     const selectedMonth = document.getElementById('audit-month-select').value;
     const rows = getRowsForSelectedMonth(selectedMonth);
-    if (rows.length === 0) return alert(`${selectedMonth} মাসের কোনো অডিট রেকর্ড এখনো জমা হয়নি।`);
+    if (rows.length === 0) return alert(`No audit records found for ${selectedMonth}.`);
 
     const wb = XLSX.utils.book_new();
 
@@ -592,12 +592,12 @@ document.getElementById('btn-wb-manager').addEventListener('click', () => {
     XLSX.writeFile(wb, `2_Monthly_Manager_BRS_KPI_${selectedMonth}.xlsx`);
 });
 
-// বাটন ৩: Monthly CA Audit & GST Workbook (.xlsx)
+// Button 3: Monthly CA Audit & GST Workbook (.xlsx)
 document.getElementById('btn-wb-ca').addEventListener('click', () => {
-    if (typeof XLSX === 'undefined') return alert('ইন্টারনেট সংযোগ চালু করে পেজটি রিফ্রেশ করুন।');
+    if (typeof XLSX === 'undefined') return alert('Please check your internet connection and refresh the page to load the Excel library.');
     const selectedMonth = document.getElementById('audit-month-select').value;
     const rows = getRowsForSelectedMonth(selectedMonth);
-    if (rows.length === 0) return alert(`${selectedMonth} মাসের কোনো অডিট রেকর্ড এখনো জমা হয়নি।`);
+    if (rows.length === 0) return alert(`No audit records found for ${selectedMonth}.`);
 
     const wb = XLSX.utils.book_new();
 
@@ -650,14 +650,14 @@ document.getElementById('btn-wb-ca').addEventListener('click', () => {
     XLSX.writeFile(wb, `3_Monthly_CA_Audit_GST_${selectedMonth}.xlsx`);
 });
 
-// নাইট অডিট ক্লোজ, Owner's Vault-এ সিল করা এবং ডেট রোল
+// Complete Night Audit, Seal in Owner's Vault & Roll Business Date
 document.getElementById('run-night-audit-btn').addEventListener('click', () => {
     const c1 = document.getElementById('chk-departures').checked;
     const c2 = document.getElementById('chk-pos').checked;
     const c3 = document.getElementById('chk-posting').checked;
 
     if (!c1 || !c2 || !c3 || !isPosted) {
-        alert('দয়া করে আগে Room & Tax Charges পোস্ট করুন এবং নিচের ৩টি চেকলিস্ট বক্সে টিক দিন!');
+        alert('Please post Room & Tax Charges first and check all 3 verification boxes below!');
         return;
     }
 
@@ -679,7 +679,7 @@ document.getElementById('run-night-audit-btn').addEventListener('click', () => {
     auditHistory.push(record);
     localStorage.setItem('pms_audit_history', JSON.stringify(auditHistory));
 
-    // Owner's Executive Audit Vault-এ স্থায়ীভাবে লক করা
+    // Lock permanently into Owner's Executive Audit Vault
     executiveVault.push({
         ...record,
         vaultId: `OWN-${businessDate.replace(/-/g, '')}`,
@@ -705,7 +705,7 @@ document.getElementById('run-night-audit-btn').addEventListener('click', () => {
 
     populateMonthSelector(businessDate.slice(0, 7));
     renderAuditDashboard();
-    alert(`✔ নাইট অডিট সম্পন্ন ও Owner's Executive Audit Vault-এ সিল করা হয়েছে! নতুন Business Date: ${businessDate}`);
+    alert(`✔ Night Audit completed & sealed in Owner's Executive Audit Vault! New Business Date: ${businessDate}`);
 });
 
 loadGuestsFromMainPMS(false);
