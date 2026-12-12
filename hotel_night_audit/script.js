@@ -3,14 +3,54 @@ const TOTAL_ROOMS = 50;
 const HOTEL_HSN_CODE = '996311';
 const RESORT_UPI_ID = 'bharatpowerresort@upi';
 const DEFAULT_OWNER_PIN = '2026'; // শুধুমাত্র মালিকের পিন
+const TODAY_ISO = '2026-12-12';
 
-let businessDate = localStorage.getItem('pms_business_date') || '2026-12-07';
+let businessDate = localStorage.getItem('pms_business_date') || TODAY_ISO;
 let isPosted = false;
 let auditHistory = JSON.parse(localStorage.getItem('pms_audit_history')) || [];
 let executiveVault = JSON.parse(localStorage.getItem('pms_executive_vault')) || [];
 let inHouseGuests = [];
 
 document.getElementById('business-date').textContent = businessDate;
+
+// সমস্ত পুরনো পেন্ডিং নাইট অডিট ও ভল্ট ডেটা পরিষ্কার করে শূন্য (0) করার ফাংশন
+function resetAllNightAuditData() {
+    const ok = confirm(
+        'WARNING: এটি নাইট অডিটের সমস্ত পুরনো পেন্ডিং গেস্ট এন্ট্রি, অডিট হিস্ট্রি এবং Owner Vault-এর পুরনো রেকর্ড স্থায়ীভাবে মুছে ফেলে সিস্টেমকে শূন্য (0)-এ নিয়ে আসবে। আপনি কি নিশ্চিত?'
+    );
+    if (!ok) return;
+
+    localStorage.removeItem('pms_inhouse_guests');
+    localStorage.removeItem('pms_audit_history');
+    localStorage.removeItem('pms_executive_vault');
+    localStorage.setItem('pms_business_date', TODAY_ISO);
+
+    businessDate = TODAY_ISO;
+    isPosted = false;
+    auditHistory = [];
+    executiveVault = [];
+    inHouseGuests = [];
+
+    document.getElementById('business-date').textContent = businessDate;
+    const syncMsg = document.getElementById('sync-status-msg');
+    if (syncMsg) {
+        syncMsg.textContent = '🧹 All pending Night Audit records cleared. Ready for fresh check-ins (0).';
+        syncMsg.style.color = '#15803d';
+    }
+
+    document.getElementById('chk-departures').checked = false;
+    document.getElementById('chk-pos').checked = false;
+    document.getElementById('chk-posting').checked = false;
+
+    populateMonthSelector(businessDate.slice(0, 7));
+    renderAuditDashboard();
+    alert('✅ নাইট অডিটের সমস্ত পুরনো পেন্ডিং ডেটা সফলভাবে মুছে ফেলা হয়েছে এবং সিস্টেম শূন্য (0)-এ রিসেট হয়েছে!');
+}
+
+const resetBtn = document.getElementById('reset-night-audit-btn');
+if (resetBtn) {
+    resetBtn.addEventListener('click', resetAllNightAuditData);
+}
 
 // মাস সিলেক্টর ড্রপডাউন
 function populateMonthSelector(targetMonth = null) {
@@ -67,12 +107,23 @@ document.getElementById('custom-month-picker').addEventListener('change', (e) =>
     if (e.target.value) populateMonthSelector(e.target.value);
 });
 
-// মূল ভারত পাওয়ার রিসোর্ট PMS থেকে গেস্ট লিস্ট নিয়ে আসা
+function normalizePaymentChannel(rawMode) {
+    const m = String(rawMode || '').toLowerCase();
+    if (m.includes('upi') || m.includes('gpay') || m.includes('phonepe') || m.includes('qr')) return 'UPI';
+    if (m.includes('card') || m.includes('pos') || m.includes('credit') || m.includes('debit')) return 'Card';
+    if (m.includes('bank') || m.includes('neft') || m.includes('rtgs') || m.includes('transfer')) return 'Bank Transfer';
+    return 'Cash';
+}
+
+// মূল ভারত পাওয়ার রিসোর্ট PMS (sk_active_bookings_clean) থেকে আসল গেস্ট লিস্ট নিয়ে আসা
 function loadGuestsFromMainPMS(forceSync = false) {
     const syncMsg = document.getElementById('sync-status-msg');
     const possibleKeys = [
-        'bharat_power_bookings', 'bharat_pms_bookings', 'pms_bookings',
-        'resort_bookings', 'hotel_bookings', 'bookings', 'checkedInGuests'
+        'sk_active_bookings_clean',
+        'bharat_power_bookings',
+        'bharat_pms_bookings',
+        'pms_bookings',
+        'resort_bookings'
     ];
 
     let foundRaw = null, usedKey = '';
@@ -92,51 +143,55 @@ function loadGuestsFromMainPMS(forceSync = false) {
     }
 
     if (foundRaw && (forceSync || !localStorage.getItem('pms_inhouse_guests'))) {
-        const activeList = foundRaw.filter(b => {
-            const st = (b.status || b.bookingStatus || 'Checked-In').toLowerCase();
-            return st.includes('check') || st.includes('in-house') || st.includes('active') || st === 'occupied';
-        });
+        inHouseGuests = foundRaw.map((b, i) => {
+            const rawPay = b.mode || b.paymentMode || b.paymentMethod || 'UPI';
+            const normMode = normalizePaymentChannel(rawPay);
+            const extrasSum = Array.isArray(b.extras)
+                ? b.extras.reduce((s, e) => s + Number(e.amount || 0), 0)
+                : 0;
+            const totalDining = Number(b.diningBase || 0) + Number(b.barTotal || 0) + extrasSum + Number(b.dining || 0);
+            const perNightRate = Number(b.dailyRate || b.roomRate || b.tariff || 0);
 
-        const sourceList = activeList.length > 0 ? activeList : foundRaw;
-
-        inHouseGuests = sourceList.map((b, i) => {
-            const mode = b.paymentMode || b.paymentMethod || b.payMode || 'UPI';
-            const defaultRef = mode === 'UPI' ? `UPI-${101 + i}-${Date.now().toString().slice(-4)}` : `${mode.toUpperCase()}-REF-${101 + i}`;
             return {
-                timestamp: b.checkInTime || b.timestamp || `${businessDate} 14:00`,
-                room: String(b.roomNo || b.roomNumber || b.room || (101 + i)),
-                name: b.guestName || b.name || b.customerName || `Guest ${i + 1}`,
+                timestamp: b.checkInDate ? `${b.checkInDate} ${b.checkInTime || '14:00'}` : `${businessDate} 14:00`,
+                room: String(b.room || b.roomNo || (101 + i)),
+                name: b.name || b.guestName || `Guest ${i + 1}`,
                 hsn: HOTEL_HSN_CODE,
-                tariff: Number(b.roomRate || b.tariff || b.rate || b.roomCharge || 3500),
-                dining: Number(b.posAmount || b.dining || b.foodBill || b.extraCharges || 0),
+                tariff: perNightRate,
+                dining: totalDining,
                 commission: Number(b.commission || b.otaCommission || 0),
-                paymentMode: mode,
-                paymentRef: b.transactionId || b.utr || b.paymentRef || defaultRef,
+                paymentMode: normMode,
+                paymentRef: b.refId || b.transactionId || `${normMode.toUpperCase()}-REF-${101 + i}`,
                 posted: false
             };
         });
 
         localStorage.setItem('pms_inhouse_guests', JSON.stringify(inHouseGuests));
-        syncMsg.textContent = `✔ Synced ${inHouseGuests.length} active guests from Main PMS (${usedKey})`;
+        syncMsg.textContent = `✔ Synced ${inHouseGuests.length} live in-house guest(s) from Main PMS (${usedKey})`;
         syncMsg.style.color = '#16a34a';
     } else if (localStorage.getItem('pms_inhouse_guests') && !forceSync) {
-        inHouseGuests = JSON.parse(localStorage.getItem('pms_inhouse_guests'));
-        syncMsg.textContent = `✔ Loaded ${inHouseGuests.length} in-house guests for Night Audit`;
+        try {
+            inHouseGuests = JSON.parse(localStorage.getItem('pms_inhouse_guests')) || [];
+        } catch (e) {
+            inHouseGuests = [];
+        }
+        syncMsg.textContent = inHouseGuests.length > 0
+            ? `✔ Loaded ${inHouseGuests.length} in-house guest(s) for Night Audit`
+            : `ℹ 0 Active In-House Guests (Click "Sync From Main PMS" after Front Desk Check-In)`;
     } else {
-        inHouseGuests = [
-            { timestamp: `${businessDate} 14:20`, room: '101', name: 'Amitava Sen', hsn: HOTEL_HSN_CODE, tariff: 3500, dining: 850, commission: 0, paymentMode: 'UPI', paymentRef: 'UPI-QR-884120', posted: false },
-            { timestamp: `${businessDate} 15:45`, room: '104', name: 'Rohan Sharma', hsn: HOTEL_HSN_CODE, tariff: 4200, dining: 1200, commission: 630, paymentMode: 'Card', paymentRef: 'POS-CRD-4412', posted: false },
-            { timestamp: `${businessDate} 17:10`, room: '202', name: 'Priya Mukherjee', hsn: HOTEL_HSN_CODE, tariff: 3500, dining: 450, commission: 0, paymentMode: 'Cash', paymentRef: 'CASH-RCPT-09', posted: false },
-            { timestamp: `${businessDate} 19:05`, room: '205', name: 'Vikramjit Das', hsn: HOTEL_HSN_CODE, tariff: 5000, dining: 2100, commission: 750, paymentMode: 'Bank Transfer', paymentRef: 'NEFT-UTR-99301', posted: false }
-        ];
-        syncMsg.textContent = `ℹ Ready (Click "Sync From Main PMS" anytime after check-in)`;
+        inHouseGuests = [];
+        localStorage.removeItem('pms_inhouse_guests');
+        syncMsg.textContent = `ℹ 0 Active In-House Guests in Main PMS (Ready for fresh check-ins)`;
+        syncMsg.style.color = '#0284c7';
     }
 }
 
 document.getElementById('sync-pms-btn').addEventListener('click', () => {
     loadGuestsFromMainPMS(true);
     renderAuditDashboard();
-    alert('মূল Bharat Power PMS থেকে ইন-হাউস গেস্টদের তথ্য সিঙ্ক করা হয়েছে!');
+    alert(inHouseGuests.length > 0
+        ? `মূল Bharat Power PMS থেকে ${inHouseGuests.length} জন ইন-হাউস গেস্টের তথ্য সিঙ্ক করা হয়েছে!`
+        : 'মূল PMS-এ এই মুহূর্তে কোনো সক্রিয় ইন-হাউস গেস্ট নেই (0)।');
 });
 
 function formatDateDDMMYYYY(isoDate) {
@@ -177,7 +232,7 @@ function calculateMetrics() {
     }
 
     const auditStatus = Math.abs(variance) <= (totalDiningRev + totalTax + 1) && totalRoomRev > 0
-        ? 'Reconciled' : 'Timing Difference / Advance Folio';
+        ? 'Reconciled' : 'Pending / Zero Balance';
 
     const occupiedCount = inHouseGuests.length;
     const occPercent = ((occupiedCount / TOTAL_ROOMS) * 100).toFixed(2);
@@ -195,26 +250,30 @@ function renderAuditDashboard() {
     const tbody = document.getElementById('guest-table-body');
     tbody.innerHTML = '';
 
-    inHouseGuests.forEach((g) => {
-        const roomCharge = g.posted ? g.tariff : 0;
-        const gst = (roomCharge + g.dining) * 0.12;
-        const rowTotal = roomCharge + g.dining + gst;
+    if (inHouseGuests.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:1.2rem; color:#64748b;">এই মুহূর্তে নাইট অডিট টেবিলে কোনো পেন্ডিং বা ইন-হাউস গেস্ট নেই (0)।</td></tr>`;
+    } else {
+        inHouseGuests.forEach((g) => {
+            const roomCharge = g.posted ? g.tariff : 0;
+            const gst = (roomCharge + g.dining) * 0.12;
+            const rowTotal = roomCharge + g.dining + gst;
 
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td>${g.timestamp}</td>
-            <td><strong>${g.room}</strong></td>
-            <td>${g.name}</td>
-            <td><span style="background:#e2e8f0;padding:2px 6px;border-radius:4px;font-size:0.8rem;">${g.hsn || HOTEL_HSN_CODE}</span></td>
-            <td>₹${g.tariff.toFixed(2)}</td>
-            <td>₹${g.dining.toFixed(2)}</td>
-            <td>₹${gst.toFixed(2)}</td>
-            <td><strong>${g.paymentMode}</strong><br><small style="color:#64748b;">${g.paymentRef || 'QR-VERIFIED'}</small></td>
-            <td><strong>₹${rowTotal.toFixed(2)}</strong></td>
-            <td>${g.posted ? '<span style="color:green;font-weight:bold;">✔ Posted</span>' : '<span style="color:orange;">Pending</span>'}</td>
-        `;
-        tbody.appendChild(tr);
-    });
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${g.timestamp}</td>
+                <td><strong>${g.room}</strong></td>
+                <td>${g.name}</td>
+                <td><span style="background:#e2e8f0;padding:2px 6px;border-radius:4px;font-size:0.8rem;">${g.hsn || HOTEL_HSN_CODE}</span></td>
+                <td>₹${g.tariff.toFixed(2)}</td>
+                <td>₹${g.dining.toFixed(2)}</td>
+                <td>₹${gst.toFixed(2)}</td>
+                <td><strong>${g.paymentMode}</strong><br><small style="color:#64748b;">${g.paymentRef || 'QR-VERIFIED'}</small></td>
+                <td><strong>₹${rowTotal.toFixed(2)}</strong></td>
+                <td>${g.posted ? '<span style="color:green;font-weight:bold;">✔ Posted</span>' : '<span style="color:orange;">Pending</span>'}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
 
     const m = calculateMetrics();
 
@@ -315,7 +374,8 @@ document.getElementById('change-owner-pin-btn').addEventListener('click', () => 
     localStorage.setItem('pms_owner_pin', currentOwnerPin);
     alert('✅ সফল! আপনার নতুন Owner PIN স্থায়ীভাবে সেভ হয়েছে। এখন থেকে এই নতুন PIN ব্যবহার করবেন।');
 });
-// Owner Forgot PIN / রিসেট বাটন (Master Recovery Key: BHARAT2026)
+
+// Owner Forgot PIN / রিসেট বাটন
 document.getElementById('forgot-owner-pin-btn').addEventListener('click', () => {
     const recoveryKey = prompt('🔐 Owner PIN রিসেট করতে আপনার গোপন Master Recovery Key লিখুন:');
     if (recoveryKey === null) return;
@@ -343,6 +403,7 @@ document.getElementById('forgot-owner-pin-btn').addEventListener('click', () => 
     localStorage.setItem('pms_owner_pin', currentOwnerPin);
     alert('🎉 সফল! আপনার Owner PIN রিসেট ও নতুনভাবে সেভ হয়েছে।');
 });
+
 // UPI QR Modal
 const qrModal = document.getElementById('qr-modal');
 document.getElementById('open-qr-btn').addEventListener('click', () => qrModal.classList.remove('hidden'));
@@ -359,6 +420,10 @@ document.getElementById('update-qr-btn').addEventListener('click', () => {
 
 // Step 1: রুম ও ট্যাক্স পোস্টিং
 document.getElementById('post-room-charges-btn').addEventListener('click', () => {
+    if (inHouseGuests.length === 0) {
+        alert('পোস্ট করার মতো কোনো ইন-হাউস গেস্ট নেই। আগে Main PMS থেকে চেক-ইন করে Sync করুন।');
+        return;
+    }
     const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     inHouseGuests = inHouseGuests.map(g => ({ ...g, posted: true, hsn: HOTEL_HSN_CODE, timestamp: `${businessDate} ${nowTime}` }));
     isPosted = true;
@@ -381,7 +446,7 @@ function getRowsForSelectedMonth(selectedMonth) {
         return false;
     });
 
-    if (selectedMonth === todayMonthKey && !monthRows.some(r => r.date === todayFormatted)) {
+    if (selectedMonth === todayMonthKey && m.occupiedCount > 0 && !monthRows.some(r => r.date === todayFormatted)) {
         monthRows.push({
             monthKey: todayMonthKey,
             date: todayFormatted,
@@ -448,6 +513,7 @@ function createStyledSheet(titleText, headers, dataRows, bannerHex = '1E3A8A', h
 // বাটন ১: Daily Night Audit Log (.xlsx)
 document.getElementById('btn-wb-daily').addEventListener('click', () => {
     if (typeof XLSX === 'undefined') return alert('ইন্টারনেট সংযোগ চালু করে পেজটি রিফ্রেশ করুন।');
+    if (inHouseGuests.length === 0) return alert('ডাউনলোড করার মতো কোনো দৈনিক অডিট ডেটা নেই।');
     const wb = XLSX.utils.book_new();
 
     const headers = ['SL NO', 'TIMESTAMP', 'ROOM NO', 'GUEST NAME', 'APPLICABLE HSN', 'ROOM TARIFF (₹)', 'DINING/POS (₹)', 'CGST 6% (₹)', 'SGST 6% (₹)', 'TOTAL GST (₹)', 'PAYMENT MODE', 'UPI / BANK REF CODE', 'TOTAL BILL (₹)', 'STATUS'];
