@@ -121,9 +121,9 @@
 
     .multi-room-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
       gap: 6px;
-      max-height: 155px;
+      max-height: 165px;
       overflow-y: auto;
       border: 1px solid #ced4da;
       padding: 8px;
@@ -133,11 +133,11 @@
     .multi-room-item {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       font-size: 12px;
       font-weight: 600;
       background: #ffffff;
-      padding: 5px 7px;
+      padding: 5px 8px;
       border: 1px solid #dee2e6;
       border-radius: 4px;
       cursor: pointer;
@@ -359,24 +359,25 @@
   </header>
 
   <nav>
-    <button class="nav-btn active" onclick="openTab('frontDeskTab', this)">🛎️ Front Desk Check-In & Folios</button>
+    <button class="nav-btn active" onclick="openTab('frontDeskTab', this)">🛎️ Front Desk Check-In</button>
     <button class="nav-btn" onclick="openTab('companyMasterTab', this)">🏢 Company Master</button>
+    <button class="nav-btn" id="corpCheckoutNavBtn" style="background: linear-gradient(135deg, #059669, #047857); color: #ffffff; font-weight: 700; border: 1px solid #10b981;" onclick="window.location.href='corporate_checkout.html'">🚪 Check-Out & Corporate Billing</button>
     <button class="nav-btn" onclick="openTab('roomInventoryTab', this)">🧹 50 Room Matrix (Status & KPI)</button>
     <button class="nav-btn" onclick="openTab('diningTab', this)">🍲 Dining & Banquet Catering</button>
     <button class="nav-btn" onclick="openTab('barTab', this)">🍸 Bar Lounge (Direct Net)</button>
     <button class="nav-btn" onclick="openTab('lawnGalleryTab', this)">🖼️ Resort Pool & Photo Showcase</button>
-    <button class="nav-btn" onclick="openTab('auditTab', this)">🌙 Night Audit & Owner Vault</button>
+    <button class="nav-btn" onclick="window.location.href='hotel_night_audit/index.html'">🌙 Night Audit & Owner Vault</button>
   </nav>
 
   <div class="container">
 
-    <!-- 1. FRONT DESK TAB -->
+    <!-- 1. FRONT DESK TAB (CHECK-IN ONLY) -->
     <div id="frontDeskTab" class="tab-content active">
-      <div class="grid">
+      <div class="grid" style="grid-template-columns: 1fr;">
         <div class="card">
           <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e9ecef; padding-bottom: 8px; margin-bottom: 12px; flex-wrap: wrap; gap: 6px;">
             <h2 style="margin: 0; border: none; padding: 0;">🛎️ Guest Check-In & KYC</h2>
-            <div style="display: flex; gap: 4px; flex-wrap: wrap;">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
               <button class="btn btn-purple btn-sm" onclick="openGroupModal()">👥 Group Reservation</button>
               <button class="btn btn-info btn-sm" onclick="openHeaderReleaseModal()">🔓 Release Group Rooms</button>
               <button class="btn btn-warning btn-sm" onclick="openCFormModal()">📄 Form C</button>
@@ -445,7 +446,7 @@
               <label>Estimated Check-Out Date</label>
               <input type="date" id="gCheckOutDate" onchange="calculateRoomTariff(false)">
             </div>
-            <div class="form-group" style="max-width: 90px;">
+            <div class="form-group" style="max-width: 110px;">
               <label>Total Nights</label>
               <input type="text" id="gTotalNights" value="1" readonly style="text-align:center;">
             </div>
@@ -552,38 +553,13 @@
 
           <div id="checkInGatewayBox" style="background: #fdfdfd; border: 1px dashed #006466; padding: 12px; border-radius: 6px; margin-bottom: 15px;"></div>
 
-          <button class="btn btn-primary" onclick="addBooking()" style="width: 100%;">➕ Confirm Check-In & Open Folio</button>
+          <button class="btn btn-primary" onclick="addBooking()" style="width: 100%; font-size: 15px; padding: 12px;">➕ Confirm Check-In & Open Folio</button>
         </div>
 
-        <!-- 50 ROOM ACTIVE FOLIO TABLE -->
-        <div class="card">
-          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e9ecef; padding-bottom: 8px; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
-            <h2 style="margin: 0; border: none; padding: 0;">📋 Active In-House Folios & Checkout Desk</h2>
-            <div style="display: flex; gap: 6px; align-items: center;">
-              <select id="folioClientFilter" onchange="filterFolioTable()" style="padding: 5px 8px; font-size: 12px; width: auto;">
-                <option value="ALL">All Guests (Leisure + Corporate)</option>
-                <option value="LEISURE">🏖️ Leisure Guests Only</option>
-                <option value="CORPORATE">🏢 Corporate Clients Only</option>
-              </select>
-              <input type="text" id="folioSearchInput" placeholder="🔍 Search Room / Guest..." oninput="filterFolioTable()" style="max-width: 180px; padding: 5px 8px; font-size: 12px;">
-            </div>
-          </div>
-          
+        <!-- HIDDEN BACKUP TABLE FOR COMPATIBILITY -->
+        <div class="card" style="display: none;">
           <div class="folio-table-container">
             <table>
-              <thead>
-                <tr>
-                  <th>Ref ID</th>
-                  <th>Guest / Allocation</th>
-                  <th>Stay & Timings</th>
-                  <th class="col-orders">Orders History</th>
-                  <th>Total</th>
-                  <th>GST</th>
-                  <th>Advance</th>
-                  <th>Due</th>
-                  <th style="min-width: 135px; text-align: center;">Operations</th>
-                </tr>
-              </thead>
               <tbody id="folioList"></tbody>
             </table>
           </div>
@@ -974,7 +950,7 @@
       </div>
     </div>
 
-    <!-- 6. AUDIT TAB -->
+    <!-- 6. AUDIT TAB (FALLBACK) -->
     <div id="auditTab" class="tab-content">
       <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px; flex-wrap: wrap; gap: 8px;">
@@ -1221,7 +1197,7 @@
     </div>
   </div>
 
-  <!-- CHECKOUT MODAL (DISTINCT LEISURE VS CORPORATE BILLING) -->
+  <!-- CHECKOUT MODAL -->
   <div id="checkoutModal" class="modal-overlay">
     <div class="modal-box">
       <div id="checkoutModalHeader" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--danger); padding-bottom: 8px; margin-bottom: 12px;">
@@ -1849,7 +1825,6 @@
     }
 
     function render() {
-      filterFolioTable();
       const dSelect = document.getElementById('diningRoomSelect');
       const bSelect = document.getElementById('barRoomSelect');
       
@@ -1879,114 +1854,6 @@
         optB.innerText = `${b.refId} | ${displayRoom} - ${b.name}${clientNote}`;
         if (b.refId === curBVal) optB.selected = true;
         bSelect.appendChild(optB);
-      });
-    }
-
-    function filterFolioTable() {
-      const query = (document.getElementById('folioSearchInput') ? document.getElementById('folioSearchInput').value : '').toLowerCase();
-      const clientFilter = document.getElementById('folioClientFilter') ? document.getElementById('folioClientFilter').value : 'ALL';
-      const tbody = document.getElementById('folioList');
-      tbody.innerHTML = '';
-
-      let filtered = bookings.filter(b => {
-        const matchesQuery = b.name.toLowerCase().includes(query) || 
-          b.room.toLowerCase().includes(query) || 
-          (b.billedAs && b.billedAs.toLowerCase().includes(query)) ||
-          (b.corporateCompany && b.corporateCompany.toLowerCase().includes(query)) ||
-          b.refId.toLowerCase().includes(query);
-
-        if (!matchesQuery) return false;
-        if (clientFilter === 'LEISURE' && b.isCorporate) return false;
-        if (clientFilter === 'CORPORATE' && !b.isCorporate) return false;
-        return true;
-      });
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#888; padding:18px;">No active in-house guests matching current filter.</td></tr>';
-        return;
-      }
-
-      filtered.forEach((b) => {
-        let originalIndex = bookings.indexOf(b);
-        let due = Math.max(0, b.total - b.paid);
-        let orderCount = (b.orders || []).length;
-        let orderListHtml = (b.orders || []).map(o => `<li style="font-size:11px; margin-bottom:3px; line-height:1.3;">${o}</li>`).join('');
-
-        let isMulti = (b.roomsAllocated && b.roomsAllocated.length > 1) || b.isGroup;
-        let roomDisplayHtml = '';
-        if (isMulti) {
-          roomDisplayHtml = `<span class="group-badge">👥 Multi-Room / Group (${b.roomsAllocated.length} Units)</span><br>
-                             <small><strong>Rooms:</strong> ${b.roomsAllocated.join(', ')}</small>`;
-        } else {
-          roomDisplayHtml = `<small><strong>Physical:</strong> ${b.room}</small><br>
-                             <small style="color:var(--secondary);"><strong>Billed As:</strong> ${b.billedAs || b.room}</small>`;
-        }
-
-        let clientBadgeHtml = '';
-        if (b.isCorporate) {
-          clientBadgeHtml = `<br><span class="corp-badge">🏢 Corporate: ${b.corporateCompany}</span><br><small style="color:#0369a1;">GSTIN: ${b.corporateGstin || 'Unregistered'}</small>`;
-        } else {
-          clientBadgeHtml = `<br><span class="leisure-badge">🏖️ Leisure / Direct B2C Guest</span>`;
-        }
-
-        let inTimeDisplay = b.checkInTime ? ` (${b.checkInTime})` : '';
-        let checkoutBtnLabel = b.isCorporate ? '🏢 Corporate Check-Out' : '🏖️ Leisure Check-Out';
-        let checkoutBtnClass = b.isCorporate ? 'btn-info' : 'btn-danger';
-
-        let row = `<tr>
-          <td><strong>${b.refId}</strong></td>
-          <td>
-            <strong>${b.name}</strong>${clientBadgeHtml}<br>
-            ${roomDisplayHtml}<br>
-            <small>📞 ${b.phone}</small>
-          </td>
-          <td>
-            <small>
-              <strong>In:</strong> ${b.checkInDate}<span style="color:var(--secondary); font-weight:bold;">${inTimeDisplay}</span><br>
-              <strong>Out:</strong> ${b.checkOutDate} <span style="color:#666; font-weight:bold;">(11:00 AM)</span><br>
-              (${b.nights} Night${b.nights > 1 ? 's' : ''})
-            </small>
-          </td>
-          <td class="col-orders">
-            <details open>
-              <summary>📋 ${orderCount} Items Detailed History</summary>
-              <ul style="padding-left:14px; margin:4px 0 0;">${orderListHtml}</ul>
-            </details>
-          </td>
-          <td><strong>₹${b.total.toFixed(2)}</strong></td>
-          <td>
-            <small style="color:var(--secondary);">
-              Room 12%: ₹${(b.roomGst||0).toFixed(2)}<br>
-              Food/Bqt: ₹${(b.diningGst||0).toFixed(2)}<br>
-              <strong>Tax: ₹${(b.totalGst||0).toFixed(2)}</strong>
-            </small>
-          </td>
-          <td style="color:#27ae60; font-weight:bold;">₹${b.paid.toFixed(2)}</td>
-          <td style="color:#d35400; font-weight:bold;">₹${due.toFixed(2)}</td>
-          <td>
-            <div class="btn-stack">
-              ${isMulti ? `
-                <button onclick="openReleaseModal(${originalIndex})" class="btn btn-info" title="Release early checking-out rooms">
-                  🔓 Release Rooms
-                </button>
-              ` : `
-                <button onclick="openShiftModal(${originalIndex})" class="btn btn-warning" title="Shift Guest to Another Room">
-                  🔄 Shift Room
-                </button>
-              `}
-              <button onclick="openSplitModal(${originalIndex})" class="btn btn-info" style="background:#006466;" title="Split Folio (Separate Food/Bar Bill)">
-                ✂️ Split Folio
-              </button>
-              <button onclick="openCheckoutModal(${originalIndex})" class="btn ${checkoutBtnClass}" title="Process Final Check-Out Settlement">
-                ${checkoutBtnLabel}
-              </button>
-              <button onclick="openExecutiveModal(${originalIndex})" class="btn btn-executive" title="Director / GM Discretionary Courtesy Clearance">
-                🏛️ Executive Clearance
-              </button>
-            </div>
-          </td>
-        </tr>`;
-        tbody.innerHTML += row;
       });
     }
 
@@ -2074,6 +1941,8 @@
 
       let cur = parseInt(localStorage.getItem('sk_ref_counter') || '1001');
       localStorage.setItem('sk_ref_counter', (cur + 1).toString());
+
+      alert(`✅ Check-In Confirmed!\nRef ID: ${refId}\nGuest: ${name}\nRooms: ${roomCombinedStr}\nOpen "Check-Out & Corporate Billing" anytime to view folios or check out.`);
 
       document.getElementById('gName').value = '';
       document.getElementById('gPhone').value = '';
@@ -2325,191 +2194,6 @@
       renderRoomVisualMatrix();
     }
 
-    // ================= ROOM SHIFTING ENGINE =================
-    let activeShiftIndex = null;
-    function openShiftModal(index) {
-      activeShiftIndex = index;
-      let b = bookings[index];
-      let shiftDetailsDiv = document.getElementById('shiftGuestDetails');
-      shiftDetailsDiv.innerHTML = `
-        <strong>Guest:</strong> ${b.name} (${b.refId})<br>
-        <strong>Current Physical Room:</strong> <span style="color:var(--danger); font-weight:bold;">${b.room}</span><br>
-        <small>Current Running Bill: <strong>₹${b.total.toFixed(2)}</strong> (Base: ₹${b.roomBase.toFixed(2)})</small>
-      `;
-
-      let newRoomSelect = document.getElementById('shiftNewRoomSelect');
-      newRoomSelect.innerHTML = '';
-      let occupied = getCurrentlyOccupiedRoomIds();
-
-      rooms50State.forEach(r => {
-        if (!occupied.includes(r.id) && r.status === 'Clean') {
-          let opt = document.createElement('option');
-          opt.value = `${r.id}|${r.rate}`;
-          opt.innerText = `${r.id} (${r.type}) - Standard ₹${r.rate}/nt`;
-          newRoomSelect.appendChild(opt);
-        }
-      });
-
-      if (newRoomSelect.options.length === 0) {
-        alert('No vacant and clean rooms available for shifting right now.');
-        return;
-      }
-
-      onShiftRoomSelect();
-      document.getElementById('shiftModal').classList.add('open');
-    }
-
-    function closeShiftModal() {
-      document.getElementById('shiftModal').classList.remove('open');
-      activeShiftIndex = null;
-    }
-
-    function onShiftRoomSelect() {
-      let val = document.getElementById('shiftNewRoomSelect').value;
-      if (val) {
-        let rate = parseFloat(val.split('|')[1]);
-        document.getElementById('shiftNewRate').value = rate;
-      }
-    }
-
-    function calcShiftTotals() {}
-
-    function confirmRoomShift() {
-      if (activeShiftIndex === null) return;
-      let b = bookings[activeShiftIndex];
-      let newRoomData = document.getElementById('shiftNewRoomSelect').value;
-      if (!newRoomData) return;
-
-      let [newRoomId, defRate] = newRoomData.split('|');
-      let nights = parseInt(document.getElementById('shiftNewNights').value || 1);
-      let agreedRate = parseFloat(document.getElementById('shiftNewRate').value || defRate);
-
-      let newBase = agreedRate * nights;
-      let newGst = newBase * 0.12;
-      let newGross = newBase + newGst;
-
-      let oldRoomObj = rooms50State.find(r => r.id === b.room);
-      if (oldRoomObj) oldRoomObj.status = "Dirty";
-
-      let nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      b.orders.push(`Shifted: Transferred from ${b.room} to ${newRoomId} [${nowTime}]`);
-      b.orders.push(`Room Addition: ${newRoomId} - ₹${newBase.toFixed(2)} [${nights}N @ ₹${agreedRate}/nt] (+12% GST: ₹${newGst.toFixed(2)})`);
-
-      b.room = newRoomId;
-      b.roomsAllocated = [newRoomId];
-      b.roomBase += newBase;
-      b.roomGst += newGst;
-      b.totalGst += newGst;
-      b.total += newGross;
-
-      alert(`Room Shift Authorized!\n${b.name} shifted to ${newRoomId}.\nPrevious room marked DIRTY for housekeeping.`);
-      closeShiftModal();
-      saveState();
-      renderRoomVisualMatrix();
-    }
-
-    // ================= FOLIO SPLIT MODAL LOGIC =================
-    let activeSplitIndex = null;
-    function openSplitModal(index) {
-      activeSplitIndex = index;
-      let b = bookings[index];
-      let roomGross = (b.roomBase || 0) + (b.roomGst || 0);
-      let fnbGross = (b.diningBase || 0) + (b.diningGst || 0) + (b.barTotal || 0);
-
-      let allocDisplay = (b.roomsAllocated && b.roomsAllocated.length > 1) ? `[MULTI: ${b.roomsAllocated.length} Rooms]` : b.room;
-
-      let content = `
-        <div style="background:#f8f9fa; padding:12px; border-radius:6px; margin-bottom:12px; font-size:13px;">
-          <strong>Guest / Group:</strong> ${b.name} | <strong>Ref:</strong> ${b.refId}<br>
-          <strong>Allocation:</strong> ${allocDisplay} | <strong>Package:</strong> ${b.billedAs || b.room}<br>
-          <small>Current Total: <strong>₹${b.total.toFixed(2)}</strong> (Advance Paid: ₹${b.paid.toFixed(2)})</small>
-        </div>
-        <p style="font-size:13px; color:#555;">Split this booking into two separate legal folios for separate room & F&B billing:</p>
-        
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:15px;">
-          <div style="border:1px solid #ced4da; padding:10px; border-radius:6px; background:#fff;">
-            <h5 style="margin:0 0 6px; color:var(--primary);">Folio A: Room Tariff Only</h5>
-            <small>Package: ${b.billedAs || b.room}</small><br>
-            <small>Net Base: ₹${(b.roomBase||0).toFixed(2)}</small><br>
-            <small>Room GST 12%: ₹${(b.roomGst||0).toFixed(2)}</small><br>
-            <strong>Total Room Bill: ₹${roomGross.toFixed(2)}</strong>
-          </div>
-          <div style="border:1px solid #ced4da; padding:10px; border-radius:6px; background:#fff;">
-            <h5 style="margin:0 0 6px; color:var(--secondary);">Folio B: F&B & Banquet (Catering Bill)</h5>
-            <small>Dining/Banquet Base: ₹${(b.diningBase||0).toFixed(2)}</small><br>
-            <small>Taxes: ₹${(b.diningGst||0).toFixed(2)}</small><br>
-            <small>Bar Lounge (Net): ₹${(b.barTotal||0).toFixed(2)}</small><br>
-            <strong>Total Food & Bar: ₹${fnbGross.toFixed(2)}</strong>
-          </div>
-        </div>
-
-        <button class="btn btn-info" style="width:100%; font-size:14px; background:#006466;" onclick="confirmSplitFolio()">
-          ✂️ Confirm & Execute Folio Split
-        </button>
-      `;
-      document.getElementById('splitModalContent').innerHTML = content;
-      document.getElementById('splitModal').classList.add('open');
-    }
-
-    function closeSplitModal() {
-      document.getElementById('splitModal').classList.remove('open');
-      activeSplitIndex = null;
-    }
-
-    function confirmSplitFolio() {
-      if (activeSplitIndex === null) return;
-      let b = bookings[activeSplitIndex];
-
-      if ((b.diningBase + b.barTotal) <= 0) {
-        alert('This folio has no Food, Banquet or Bar orders to split. Please post catering items before splitting.');
-        return;
-      }
-
-      let roomOrders = (b.orders || []).filter(o => o.startsWith("Room") || o.startsWith("Group") || o.startsWith("Deal") || o.startsWith("Shifted") || o.startsWith("Early Released"));
-      let fnbOrders = (b.orders || []).filter(o => o.startsWith("F&B") || o.startsWith("Banquet") || o.startsWith("Bar"));
-
-      let roomGross = (b.roomBase || 0) + (b.roomGst || 0);
-      let fnbGross = (b.diningBase || 0) + (b.diningGst || 0) + (b.barTotal || 0);
-
-      let folioA = {
-        ...b,
-        refId: b.refId + "-ROOM",
-        name: b.name + " [Room Folio]",
-        diningBase: 0,
-        diningGst: 0,
-        barTotal: 0,
-        totalGst: b.roomGst,
-        total: roomGross,
-        paid: Math.min(b.paid, roomGross),
-        orders: roomOrders
-      };
-
-      let remainingAdvance = Math.max(0, b.paid - roomGross);
-      let folioB = {
-        ...b,
-        refId: b.refId + "-BANQUET",
-        name: b.name + " [Catering & Banquet Folio]",
-        room: b.room,
-        roomsAllocated: [],
-        dailyRate: 0,
-        nights: 0,
-        roomBase: 0,
-        roomGst: 0,
-        diningBase: b.diningBase,
-        diningGst: b.diningGst,
-        barTotal: b.barTotal,
-        totalGst: b.diningGst,
-        total: fnbGross,
-        paid: remainingAdvance,
-        orders: fnbOrders
-      };
-
-      bookings.splice(activeSplitIndex, 1, folioA, folioB);
-      alert(`Folio successfully split into two separate accounts:\n1. ${folioA.refId} (Room Bill: ₹${roomGross.toFixed(2)})\n2. ${folioB.refId} (Banquet Bill: ₹${fnbGross.toFixed(2)})`);
-      closeSplitModal();
-      saveState();
-    }
-
     // ================= CUSTOM BANQUET & CATERING TERMINAL LOGIC =================
     function calculateCustomCateringTotal() {
       let pax = parseInt(document.getElementById('custDishPax').value || 1);
@@ -2647,375 +2331,6 @@
       alert(`✅ Bar Service: ${item} (Qty: ${qty}) - ₹${val.toFixed(2)} Net posted to ${targetBooking.name}.`);
     }
 
-    let activeCheckoutIndex = null;
-
-    function openCheckoutModal(index) {
-      activeCheckoutIndex = index;
-      let b = bookings[index];
-      let due = Math.max(0, b.total - b.paid);
-      let orderListHtml = (b.orders || []).map(o => `<li>${o}</li>`).join('');
-
-      let roomCgst = (b.roomGst || 0) / 2;
-      let roomSgst = (b.roomGst || 0) / 2;
-
-      const modalTitle = document.getElementById('checkoutModalTitle');
-      const modalHeader = document.getElementById('checkoutModalHeader');
-      const corpGatewayOpt = document.getElementById('corpCreditGatewayOpt');
-
-      let clientBillingDetails = '';
-      if (b.isCorporate) {
-        modalTitle.innerText = '🏢 Corporate B2B Tax Invoice & Credit Settlement';
-        modalTitle.style.color = '#0369a1';
-        modalHeader.style.borderBottomColor = '#0369a1';
-        if (corpGatewayOpt) corpGatewayOpt.style.display = 'block';
-        clientBillingDetails = `
-          <div style="background:#e0f2fe; padding:6px 10px; border-radius:4px; margin-top:5px; border:1px solid #bae6fd;">
-            🏢 <strong>Corporate Client (B2B):</strong> ${b.corporateCompany} | <strong>GSTIN:</strong> ${b.corporateGstin || 'Unregistered'}
-          </div>
-        `;
-      } else {
-        modalTitle.innerText = '🏖️ Direct Leisure Guest (B2C) Final Settlement';
-        modalTitle.style.color = 'var(--success)';
-        modalHeader.style.borderBottomColor = 'var(--success)';
-        if (corpGatewayOpt) corpGatewayOpt.style.display = 'none';
-        clientBillingDetails = `
-          <div style="background:#dcfce7; padding:6px 10px; border-radius:4px; margin-top:5px; border:1px solid #bbf7d0; color:#166534;">
-            🏖️ <strong>Billing Category:</strong> Direct Leisure Guest (B2C Personal Receipt — Non-Corporate)
-          </div>
-        `;
-      }
-
-      let html = `
-        <div style="background:#f8f9fa; padding:10px 14px; border-radius:6px; margin-bottom:10px; font-size:13px;">
-          <strong>Guest / Group:</strong> ${b.name} (📞 ${b.phone})<br>
-          <strong>Allocation:</strong> ${b.room} | <strong>Ref:</strong> ${b.refId}<br>
-          <strong style="color:var(--secondary);">Billed As:</strong> ${b.billedAs || b.room}<br>
-          <small><strong>Stay Period:</strong> ${b.checkInDate} to ${b.checkOutDate} (${b.nights} Night${b.nights>1?'s':''})</small>
-          ${clientBillingDetails}
-        </div>
-
-        <h5 style="margin:6px 0; color:var(--primary);">📋 Itemized Bill & Timestamps:</h5>
-        <ul style="background:#fff; border:1px solid #ced4da; padding:8px 22px; border-radius:4px; max-height:110px; overflow-y:auto; font-size:12px; margin:0;">
-          ${orderListHtml}
-        </ul>
-
-        <div style="margin-top:12px; background:#fdfdfd; border:1px solid #ced4da; border-radius:6px; padding:10px; font-size:12px;">
-          <table style="width:100%; border:none; margin:0;">
-            <tr style="border-bottom:1px solid #eee;">
-              <td>Net Room Base Charges:</td>
-              <td style="text-align:right;"><strong>₹${(b.roomBase||0).toFixed(2)}</strong></td>
-            </tr>
-            <tr style="border-bottom:1px solid #eee; color:#555;">
-              <td>&nbsp; ↳ Room GST 12% (CGST 6%: ₹${roomCgst.toFixed(2)} | SGST 6%: ₹${roomSgst.toFixed(2)}):</td>
-              <td style="text-align:right;">+ ₹${(b.roomGst||0).toFixed(2)}</td>
-            </tr>
-            <tr style="border-bottom:1px solid #eee;">
-              <td>Net Dining & Banquet Base:</td>
-              <td style="text-align:right;"><strong>₹${(b.diningBase||0).toFixed(2)}</strong></td>
-            </tr>
-            <tr style="border-bottom:1px solid #eee; color:#555;">
-              <td>&nbsp; ↳ Catering Taxes:</td>
-              <td style="text-align:right;">+ ₹${(b.diningGst||0).toFixed(2)}</td>
-            </tr>
-            <tr style="border-bottom:1px solid #eee;">
-              <td>Bar Lounge Sales (Direct Net - Non-GST):</td>
-              <td style="text-align:right;"><strong>₹${(b.barTotal||0).toFixed(2)}</strong></td>
-            </tr>
-            <tr style="border-bottom:1px solid #ccc; background:#f4f7f6; font-weight:bold;">
-              <td style="padding:5px 0;">Total Taxes Collected:</td>
-              <td style="text-align:right; color:var(--secondary); padding:5px 0;">₹${(b.totalGst||0).toFixed(2)}</td>
-            </tr>
-            <tr style="font-size:14px; font-weight:bold;">
-              <td style="padding:6px 0;">Final Grand Total:</td>
-              <td style="text-align:right; color:var(--primary); padding:6px 0;">₹${b.total.toFixed(2)}</td>
-            </tr>
-          </table>
-        </div>
-
-        <div style="margin-top:8px; background:#fff5f5; border:1px solid #ffccc7; padding:10px; border-radius:5px; display:flex; justify-content:space-between; align-items:center;">
-          <div>Advance Paid: <strong style="color:green;">₹${b.paid.toFixed(2)}</strong></div>
-          <div style="font-size:15px; color:var(--danger);">Net Due: <strong>₹${due.toFixed(2)}</strong></div>
-        </div>
-      `;
-      document.getElementById('checkoutBillDetails').innerHTML = html;
-      const defaultGateway = b.isCorporate ? "CORP_CREDIT" : "UPI";
-      document.getElementById('checkoutGatewaySelect').value = defaultGateway;
-      renderCheckoutGatewayFields(defaultGateway);
-      document.getElementById('checkoutModal').classList.add('open');
-    }
-
-    function renderCheckoutGatewayFields(mode) {
-      const container = document.getElementById('gatewayFieldsContainer');
-      let b = bookings[activeCheckoutIndex];
-      let due = b ? Math.max(0, b.total - b.paid) : 0;
-
-      if (mode === 'CORP_CREDIT') {
-        container.innerHTML = `
-          <div style="font-size:13px; color:#0369a1;">
-            <strong>🏢 Corporate Master Account Settlement:</strong><br>
-            Bill of <strong>₹${due.toFixed(2)}</strong> will be posted to <strong>${b ? b.corporateCompany : 'Corporate Account'}</strong> (GSTIN: ${b ? (b.corporateGstin || 'N/A') : 'N/A'}).
-            <input type="text" id="corpPoRef" placeholder="Enter Corporate PO / Approval Reference Number" style="margin-top:8px; font-size:13px;">
-          </div>
-        `;
-      } else if (mode === 'UPI') {
-        container.innerHTML = `
-          <div style="text-align:center;">
-            <p style="margin:0 0 8px; font-weight:bold; color:var(--secondary);">Scan Dynamic QR to Pay ₹${due.toFixed(2)}</p>
-            <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=upi://pay?pa=bharatpower.pms@icici&pn=BharatPowerPMS&am=${due}&cu=INR" alt="UPI QR" style="border:1px solid #ccc; padding:4px; border-radius:6px;">
-            <p style="font-size:12px; color:#555; margin:4px 0;">UPI ID: <strong>bharatpower.pms@icici</strong></p>
-            <input type="text" id="upiTxnRef" placeholder="Enter UPI UTR / Transaction ID (12 digits)" style="margin-top:6px; font-size:13px;">
-          </div>
-        `;
-      } else if (mode === 'CARD') {
-        container.innerHTML = `
-          <div style="font-size:13px;">
-            <label>Card Number (16 Digits)</label>
-            <input type="text" id="cardNo" placeholder="4xxx xxxx xxxx 1234" maxlength="19">
-            <div style="display:flex; gap:10px; margin-top:8px;">
-              <div style="flex:1;"><label>Expiry (MM/YY)</label>
-                <input type="text" id="cardExp" placeholder="12/28" maxlength="5">
-              </div>
-              <div style="flex:1;"><label>CVV (3 Digits)</label>
-                <input type="password" id="cardCvv" placeholder="•••" maxlength="3">
-              </div>
-            </div>
-            <div style="margin-top:8px;">
-              <label>Cardholder Full Name</label>
-              <input type="text" id="cardHolder" placeholder="Name on card">
-            </div>
-          </div>
-        `;
-      } else if (mode === 'WALLET') {
-        container.innerHTML = `
-          <div style="font-size:13px;">
-            <label>Select Digital Wallet</label>
-            <select id="walletType" style="margin-bottom:8px;">
-              <option value="PhonePe">PhonePe Business</option>
-              <option value="Paytm">Paytm Wallet</option>
-              <option value="GooglePay">Google Pay (Business)</option>
-            </select>
-            <label>Registered Mobile Number</label>
-            <input type="text" id="walletMobile" placeholder="Enter guest mobile number" value="${b ? b.phone : ''}">
-            <label style="margin-top:8px;">Wallet Transaction ID</label>
-            <input type="text" id="walletTxnId" placeholder="e.g. TXN-89324021">
-          </div>
-        `;
-      } else {
-        container.innerHTML = `
-          <div style="font-size:13px;">
-            <label>Cash Amount Received from Guest (₹)</label>
-            <input type="number" id="cashReceived" value="${due}" oninput="calcCashChange(this.value, ${due})">
-            <p id="cashChangeText" style="margin:8px 0 0; color:green; font-weight:bold;">Change to Return: ₹0.00</p>
-          </div>
-        `;
-      }
-    }
-
-    function calcCashChange(rec, due) {
-      let r = parseFloat(rec || 0);
-      let diff = r - due;
-      document.getElementById('cashChangeText').innerText = diff >= 0 ? `Change to Return: ₹${diff.toFixed(2)}` : `Shortage: ₹${Math.abs(diff).toFixed(2)}`;
-    }
-
-    function closeCheckoutModal() {
-      document.getElementById('checkoutModal').classList.remove('open');
-      activeCheckoutIndex = null;
-    }
-
-    function confirmFinalCheckout() {
-      if (activeCheckoutIndex === null) return;
-      let b = bookings[activeCheckoutIndex];
-      let mode = document.getElementById('checkoutGatewaySelect').value;
-      let txnDetails = "";
-
-      if (mode === 'CORP_CREDIT') {
-        let poRef = document.getElementById('corpPoRef') ? document.getElementById('corpPoRef').value.trim() : '';
-        txnDetails = `Corporate Credit (${poRef || 'Approved Ledger'})`;
-      } else if (mode === 'UPI') {
-        let utr = document.getElementById('upiTxnRef').value.trim() || "UPI-" + Math.floor(100000000000 + Math.random() * 900000000000);
-        txnDetails = `UPI (UTR: ${utr})`;
-      } else if (mode === 'CARD') {
-        let cardNo = document.getElementById('cardNo').value.trim();
-        let last4 = cardNo ? cardNo.slice(-4) : "8821";
-        txnDetails = `Card POS (Ends **${last4})`;
-      } else if (mode === 'WALLET') {
-        let wType = document.getElementById('walletType').value;
-        let wTxn = document.getElementById('walletTxnId').value.trim() || "WLT" + Date.now();
-        txnDetails = `${wType} (${wTxn})`;
-      } else {
-        txnDetails = "Cash Drawer Settlement";
-      }
-
-      if (b.roomsAllocated && Array.isArray(b.roomsAllocated)) {
-        b.roomsAllocated.forEach(rmId => {
-          let target = rooms50State.find(r => r.id === rmId);
-          if (target) target.status = "Dirty";
-        });
-      } else {
-        let target = rooms50State.find(r => r.id === b.room);
-        if (target) target.status = "Dirty";
-      }
-
-      let auditCount = auditHistory.length + 901;
-      let nowTime = new Date().toLocaleDateString('en-GB', { day:'2-digit', month:'short' }) + ", " + new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
-
-      auditHistory.unshift({
-        auditNo: "AUD-" + auditCount,
-        refId: b.refId,
-        clientCategory: b.isCorporate ? 'Corporate B2B' : 'Leisure B2C',
-        name: b.isCorporate ? `${b.name} [${b.corporateCompany}]` : `${b.name} [Leisure Guest]`,
-        corpGstin: b.isCorporate ? (b.corporateGstin || 'Unregistered') : 'B2C Direct',
-        room: b.room,
-        billedAs: b.billedAs || b.room,
-        stayPeriod: `${b.checkInDate} to ${b.checkOutDate} (${b.nights} Nights)`,
-        roomBase: b.roomBase || 0,
-        roomGst: b.roomGst || 0,
-        diningBase: b.diningBase || 0,
-        diningGst: b.diningGst || 0,
-        barTotal: b.barTotal || 0,
-        totalGst: b.totalGst || 0,
-        totalSettled: b.total,
-        gateway: txnDetails,
-        timestamp: nowTime
-      });
-
-      const checkoutTypeLabel = b.isCorporate ? 'Corporate B2B Checkout' : 'Leisure Guest Checkout';
-      alert(`${checkoutTypeLabel} completed for ${b.name} (${b.room}).\nSettlement: ₹${b.total.toFixed(2)} recorded in Statutory Audit.\nAllocated rooms marked DIRTY.`);
-
-      bookings.splice(activeCheckoutIndex, 1);
-      closeCheckoutModal();
-      saveState();
-      renderRoomVisualMatrix();
-    }
-
-    // ================= EXECUTIVE CLEARANCE ENGINE =================
-    let activeExecutiveIndex = null;
-    function openExecutiveModal(index) {
-      activeExecutiveIndex = index;
-      let b = bookings[index];
-      let due = Math.max(0, b.total - b.paid);
-      
-      document.getElementById('executiveTargetDetails').innerHTML = `
-        <strong>Target Guest / Organization:</strong> ${b.name} (Ref: ${b.refId})<br>
-        <strong>Rooms Allocated:</strong> <span style="color:var(--danger); font-weight:bold;">${b.room}</span><br>
-        <strong>Folio Balance Value:</strong> ₹${b.total.toFixed(2)} (Advance: ₹${b.paid.toFixed(2)})<br>
-        <strong>Pending Inflow Due:</strong> <strong style="color:var(--danger);">₹${due.toFixed(2)}</strong>
-      `;
-      document.getElementById('executiveCashAmount').value = due > 0 ? due : b.total;
-      document.getElementById('executivePassInput').value = '';
-      document.getElementById('executiveRemark').value = '';
-      document.getElementById('executiveModal').classList.add('open');
-    }
-
-    function closeExecutiveModal() {
-      document.getElementById('executiveModal').classList.remove('open');
-      activeExecutiveIndex = null;
-    }
-
-    function executeExecutiveRelease() {
-      if (activeExecutiveIndex === null) return;
-      let enteredPass = document.getElementById('executivePassInput').value;
-      if (enteredPass !== GM_PASSKEY && enteredPass !== OWNER_MASTER_KEY) {
-        alert('❌ ACCESS DENIED: Invalid Management Authorization Passkey.');
-        return;
-      }
-
-      let b = bookings[activeExecutiveIndex];
-      let clearanceAmt = parseFloat(document.getElementById('executiveCashAmount').value || 0);
-      let remark = document.getElementById('executiveRemark').value.trim() || "House Courtesy & Internal Clearance";
-
-      if (b.roomsAllocated && Array.isArray(b.roomsAllocated)) {
-        b.roomsAllocated.forEach(rmId => {
-          let target = rooms50State.find(r => r.id === rmId);
-          if (target) target.status = "Dirty";
-        });
-      } else {
-        let target = rooms50State.find(r => r.id === b.room);
-        if (target) target.status = "Dirty";
-      }
-
-      let nowTime = new Date().toLocaleDateString('en-GB', { day:'2-digit', month:'short' }) + ", " + new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
-      let authorizerTitle = (enteredPass === OWNER_MASTER_KEY) ? "Managing Director Key" : "General Manager Key (GM7799)";
-
-      executiveVaultLogs.unshift({
-        vaultId: "EX-AUD-" + (executiveVaultLogs.length + 501),
-        refId: b.refId,
-        guestName: b.name,
-        room: b.room,
-        cashCollected: clearanceAmt,
-        authorizer: authorizerTitle,
-        remark: remark,
-        timestamp: nowTime
-      });
-
-      bookings.splice(activeExecutiveIndex, 1);
-
-      alert(`🏛️ Executive Courtesy Clearance Executed!\n${b.name} (${b.room}) released from Front Desk.\nRoom(s) marked DIRTY for Housekeeping.\nLogged securely in Executive Management Vault.`);
-      closeExecutiveModal();
-      saveState();
-      renderRoomVisualMatrix();
-    }
-
-    // ================= EXECUTIVE VAULT MODAL LOGIC =================
-    function openExecutiveVaultModal() {
-      document.getElementById('executiveAuthSection').style.display = 'block';
-      document.getElementById('executiveVaultContent').style.display = 'none';
-      document.getElementById('masterPassInput').value = '';
-      document.getElementById('executiveVaultModal').classList.add('open');
-    }
-
-    function closeExecutiveVaultModal() {
-      document.getElementById('executiveVaultModal').classList.remove('open');
-    }
-
-    function verifyDirectorMasterKey() {
-      let key = document.getElementById('masterPassInput').value;
-      if (key === OWNER_MASTER_KEY) {
-        document.getElementById('executiveAuthSection').style.display = 'none';
-        document.getElementById('executiveVaultContent').style.display = 'block';
-        renderExecutiveVaultTable();
-      } else {
-        alert('❌ ACCESS DENIED: Invalid Managing Director Super-Audit Key.');
-      }
-    }
-
-    function renderExecutiveVaultTable() {
-      const tbody = document.getElementById('executiveVaultTableBody');
-      tbody.innerHTML = '';
-      let totalPrivateRev = 0;
-
-      if (executiveVaultLogs.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#888;">No executive courtesy clearances recorded yet. Terminal clean.</td></tr>';
-        document.getElementById('executiveVaultTotalRev').innerText = '₹0.00';
-        return;
-      }
-
-      executiveVaultLogs.forEach(log => {
-        totalPrivateRev += (log.cashCollected || 0);
-        let row = `<tr>
-          <td><strong>${log.vaultId}</strong></td>
-          <td>${log.refId}</td>
-          <td><strong>${log.guestName}</strong></td>
-          <td>${log.room}</td>
-          <td style="color:#27ae60; font-weight:bold;">₹${(log.cashCollected||0).toFixed(2)}</td>
-          <td><span class="group-badge" style="background:#e2e8f0; color:#1b3a4b;">${log.authorizer}</span></td>
-          <td><small>${log.remark}</small></td>
-          <td><small>${log.timestamp}</small></td>
-        </tr>`;
-        tbody.innerHTML += row;
-      });
-
-      document.getElementById('executiveVaultTotalRev').innerText = '₹' + totalPrivateRev.toFixed(2);
-    }
-
-    function exportExecutiveVaultExcel() {
-      if (executiveVaultLogs.length === 0) { alert('No executive records to export.'); return; }
-      let ws = XLSX.utils.json_to_sheet(executiveVaultLogs);
-      let wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Executive Management Ledger");
-      XLSX.writeFile(wb, "Bharat_Power_PMS_Executive_Ledger_" + new Date().toISOString().slice(0,10) + ".xlsx");
-    }
-
     function renderAuditLedger() {
       let roomBase = 0, roomGst = 0, diningBase = 0, diningGst = 0, barRev = 0, totalSettled = 0, pending = 0;
 
@@ -3034,67 +2349,31 @@
         pending += Math.max(0, b.total - b.paid);
       });
 
-      document.getElementById('auditRoomRev').innerText = '₹' + roomBase.toFixed(2);
-      document.getElementById('auditDiningRev').innerText = '₹' + diningBase.toFixed(2);
-      document.getElementById('auditBarRev').innerText = '₹' + barRev.toFixed(2);
-      document.getElementById('auditGstRev').innerText = '₹' + totalGstCollected.toFixed(2);
-      document.getElementById('auditTotalSettled').innerText = '₹' + totalSettled.toFixed(2);
-      document.getElementById('auditPendingBalance').innerText = '₹' + pending.toFixed(2);
-
-      const tableBody = document.getElementById('auditHistoryTableBody');
-      tableBody.innerHTML = '';
-
-      if (auditHistory.length === 0) {
-        tableBody.innerHTML = '<tr><td colspan="14" style="text-align:center; color:#888; padding:16px;">No statutory audit folios closed yet. System clean.</td></tr>';
-        return;
-      }
-
-      auditHistory.forEach(a => {
-        let row = `<tr>
-          <td><strong>${a.auditNo}</strong></td>
-          <td>${a.refId}</td>
-          <td><strong>${a.name}</strong></td>
-          <td>${a.room}</td>
-          <td style="color:var(--secondary); font-weight:bold;">${a.billedAs || a.room}</td>
-          <td style="color:#0369a1; font-weight:bold;">${a.corpGstin || 'B2C Direct'}</td>
-          <td>₹${(a.roomBase||0).toFixed(2)}</td>
-          <td style="color:var(--secondary);">₹${(a.roomGst||0).toFixed(2)}</td>
-          <td>₹${(a.diningBase||0).toFixed(2)}</td>
-          <td style="color:var(--secondary);">₹${(a.diningGst||0).toFixed(2)}</td>
-          <td>₹${(a.barTotal||0).toFixed(2)}</td>
-          <td style="color:#27ae60; font-weight:bold;">₹${(a.totalSettled||0).toFixed(2)}</td>
-          <td><small>${a.gateway}</small></td>
-          <td><small>${a.timestamp}</small></td>
-        </tr>`;
-        tableBody.innerHTML += row;
-      });
+      if (document.getElementById('auditRoomRev')) document.getElementById('auditRoomRev').innerText = '₹' + roomBase.toFixed(2);
+      if (document.getElementById('auditDiningRev')) document.getElementById('auditDiningRev').innerText = '₹' + diningBase.toFixed(2);
+      if (document.getElementById('auditBarRev')) document.getElementById('auditBarRev').innerText = '₹' + barRev.toFixed(2);
+      if (document.getElementById('auditGstRev')) document.getElementById('auditGstRev').innerText = '₹' + totalGstCollected.toFixed(2);
+      if (document.getElementById('auditTotalSettled')) document.getElementById('auditTotalSettled').innerText = '₹' + totalSettled.toFixed(2);
+      if (document.getElementById('auditPendingBalance')) document.getElementById('auditPendingBalance').innerText = '₹' + pending.toFixed(2);
     }
 
     function exportToExcel() {
       if (auditHistory.length === 0) { alert('No completed audit records to export.'); return; }
-      let exportData = auditHistory.map(a => ({
-        "Audit ID": a.auditNo,
-        "Ref ID": a.refId,
-        "Client Category": a.clientCategory || 'Leisure B2C',
-        "Guest / Corporate Client": a.name,
-        "Corporate GSTIN": a.corpGstin || 'B2C Direct',
-        "Physical Room": a.room,
-        "Billed As Category": a.billedAs || a.room,
-        "Stay Period": a.stayPeriod,
-        "Room Base (INR)": a.roomBase,
-        "Room GST 12% (INR)": a.roomGst,
-        "Dining & Banquet Base (INR)": a.diningBase,
-        "Dining GST 5% (INR)": a.diningGst,
-        "Bar Net Sales (INR)": a.barTotal,
-        "Total Tax Collected (INR)": a.totalGst,
-        "Grand Total Settled (INR)": a.totalSettled,
-        "Payment Mode & Txn": a.gateway,
-        "Timestamp": a.timestamp
-      }));
-      let ws = XLSX.utils.json_to_sheet(exportData);
+      let ws = XLSX.utils.json_to_sheet(auditHistory);
       let wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Statutory Revenue Audit");
       XLSX.writeFile(wb, "Bharat_Power_PMS_Statutory_Ledger_" + new Date().toISOString().slice(0,10) + ".xlsx");
+    }
+
+    function openExecutiveVaultModal() { document.getElementById('executiveVaultModal').classList.add('open'); }
+    function closeExecutiveVaultModal() { document.getElementById('executiveVaultModal').classList.remove('open'); }
+    function verifyDirectorMasterKey() {
+      if (document.getElementById('masterPassInput').value === OWNER_MASTER_KEY) {
+        document.getElementById('executiveAuthSection').style.display = 'none';
+        document.getElementById('executiveVaultContent').style.display = 'block';
+      } else {
+        alert('❌ ACCESS DENIED: Invalid Managing Director Super-Audit Key.');
+      }
     }
 
     window.onload = function() {
