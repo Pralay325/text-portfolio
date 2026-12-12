@@ -11,11 +11,12 @@
     <header>
         <div class="header-left">
             <h1>🌙 Bharat Power Hotel Resort & Retreat — Night Audit</h1>
-            <p>Business Date: <strong id="business-date">2026-12-07</strong> | Capacity: <strong>50 Rooms</strong> | UPI ID: <strong>bharatpowerresort@upi</strong></p>
+            <p>Business Date: <strong id="business-date">2026-12-12</strong> | Capacity: <strong>50 Rooms</strong> | UPI ID: <strong>bharatpowerresort@upi</strong></p>
         </div>
-        <div class="header-right">
+        <div class="header-right" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
             <button id="open-qr-btn" class="btn-qr">📱 Front Office UPI QR</button>
-          <a href="../master.html" style="display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; font-weight: 800; font-size: 14px; padding: 10px 18px; border-radius: 8px; text-decoration: none; border: 2px solid #fef3c7; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4); cursor: pointer;">⬅ Back to Main PMS</a>
+            <button id="reset-night-audit-btn" style="display: inline-flex; align-items: center; gap: 6px; background: #dc2626; color: #ffffff; font-weight: 700; font-size: 13.5px; padding: 10px 15px; border-radius: 8px; border: 2px solid #fecaca; cursor: pointer; box-shadow: 0 4px 10px rgba(220, 38, 38, 0.3);" title="Clear all old pending Night Audit entries and reset to ZERO">🗑️ Reset & Clear All Pending Data</button>
+            <a href="../master.html" style="display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; font-weight: 800; font-size: 14px; padding: 10px 18px; border-radius: 8px; text-decoration: none; border: 2px solid #fef3c7; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4); cursor: pointer;">⬅ Back to Main PMS</a>
         </div>
     </header>
 
@@ -137,9 +138,8 @@
                 <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
                     <input type="password" id="owner-pin-input" placeholder="Owner PIN (Default: 2026)" style="padding: 0.45rem 0.7rem; border: 1px solid #94a3b8; border-radius: 5px; width: 185px; font-size: 0.85rem;">
                     <button id="owner-signoff-btn" class="btn-primary" style="background: #7c2d12;">👑 Owner Approve & Seal</button>
-              
                     <button id="change-owner-pin-btn" class="btn-secondary" style="background: #334155; color: #fff; padding: 0.45rem 0.75rem; border-radius: 5px; border: none; cursor: pointer; font-size: 0.85rem;">🔑 Change PIN</button>
-               <button id="forgot-owner-pin-btn" class="btn-secondary" style="background: #b91c1c; color: #fff; padding: 0.45rem 0.75rem; border-radius: 5px; border: none; cursor: pointer; font-size: 0.85rem;">❓ Forgot PIN</button>
+                    <button id="forgot-owner-pin-btn" class="btn-secondary" style="background: #b91c1c; color: #fff; padding: 0.45rem 0.75rem; border-radius: 5px; border: none; cursor: pointer; font-size: 0.85rem;">❓ Forgot PIN</button>
                 </div>
             </div>
 
